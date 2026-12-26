@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="广州雷达" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>广州活动雷达 · Today</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-2: #F9F9FB;
+      --ink: #1C1C1E;
+      --ink-2: #52525B;
+      --ink-3: #8E8E93;
+      --blue: #007AFF;
+      --blue-soft: rgba(0, 122, 255, 0.10);
+      --green: #16A34A;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --red: #FF3B30;
+      --red-soft: rgba(255, 59, 48, 0.10);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --sep: rgba(60, 60, 67, 0.11);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --shadow-hero: 0 16px 38px rgba(15, 23, 42, 0.18);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.045);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Inter", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 16px 0;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-top: 4px;
+    }
+
+    .date-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .large-title {
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--sep);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Segmented filter */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(118, 118, 128, 0.12);
+      border-radius: 12px;
+      padding: 3px;
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      padding: 7px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09);
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 14px 0 36px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(118, 118, 128, 0.12);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-input:focus {
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.25);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-3);
+      pointer-events: none;
+    }
+
+    /* Hero Story Card */
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background: linear-gradient(145deg, #0F172A 0%, #1E293B 55%, #111827 100%);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-hero);
+      margin-bottom: 20px;
+      padding: 22px 20px 18px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 86% 14%, rgba(0, 122, 255, 0.55), transparent 46%),
+        radial-gradient(circle at 12% 84%, rgba(16, 185, 129, 0.34), transparent 52%);
+      pointer-events: none;
+    }
+
+    .hero-inner { position: relative; z-index: 1; }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hero-title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .hero-meta {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.82);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .hero-btn:active { transform: scale(0.96); }
+    .hero-btn-primary { background: #FFFFFF; color: #0F172A; }
+    .hero-btn-ghost { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+    .hero-btn-saved { background: #34C759; color: #FFFFFF; }
+
+    /* Section title */
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 4px 2px 10px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .section-count {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+
+    /* Event Cards */
+    .card-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .event-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+    .card-district {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .card-detail {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--sep);
+    }
+
+    .act-btn {
+      flex: 1;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      transition: transform 0.12s ease;
+    }
+
+    .act-btn:active { transform: scale(0.96); }
+    .act-btn-primary { background: var(--blue-soft); color: var(--blue); }
+    .act-btn-saved { background: var(--green-soft); color: var(--green); }
+    .act-btn-danger { flex: 0 0 auto; padding: 0 11px; color: var(--ink-3); }
+    .act-btn-danger:hover { background: var(--red-soft); color: var(--red); }
+
+    /* Map Tab */
+    .map-frame {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 210px);
+      min-height: 400px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--sep);
+      background: #E9EEF5;
+    }
+
+    #radar-map { width: 100%; height: 100%; }
+
+    .map-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: var(--blue);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(0, 122, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-pin.saved { background: var(--green); }
+    .map-pin-inner {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transform: rotate(45deg);
+    }
+
+    .map-sheet {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 600;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 13px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      border: 1px solid var(--sep);
+    }
+
+    /* Saved Tab */
+    .group-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    .group-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--sep);
+      font-size: 13.5px;
+    }
+    .group-row:last-child { border-bottom: none; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--ink-3);
+      font-size: 13.5px;
+    }
+
+    /* Floating Bottom Tab Bar (Apple App Store Style) */
+    .tab-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      width: calc(100% - 32px);
+      max-width: 440px;
+      height: 62px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.06);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 900;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--blue);
+      background: rgba(0, 122, 255, 0.09);
+      font-weight: 700;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(28, 28, 30, 0.92);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 1200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .tip-box {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-overlay.hidden { display: none; }
+    .lock-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 26px 22px;
+      box-shadow: var(--shadow-hero);
+      border: 1px solid var(--sep);
+    }
+    .lock-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #007AFF, #10B981);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+    .lock-input {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--sep);
+      background: var(--surface-2);
+      padding: 0 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    .lock-input:focus { border-color: var(--blue); background: #fff; }
+    .lock-submit {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lock-err {
+      color: var(--red);
+      font-size: 12.5px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div id="lock-overlay" class="lock-overlay">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h2 style="font-size:21px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px;">广州活动雷达</h2>
+      <p style="font-size:13px;color:var(--ink-2);margin-bottom:16px;">纯静态安全外壳（无内置数据）。首次使用请输入你的私有后端地址与访问密钥。</p>
+      <label style="font-size:12px;font-weight:700;color:var(--ink-2);">GAS Web App URL</label>
+      <input id="lock-api" class="lock-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <label style="font-size:12px;font-weight:700;color:var(--ink-2);">访问密钥（Token）</label>
+      <input id="lock-token" class="lock-input" type="password" placeholder="RADAR_API_TOKEN" />
+      <button id="lock-btn" class="lock-submit">解锁并同步</button>
+      <div id="lock-err" class="lock-err"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <div id="date-kicker" class="date-kicker">GUANGZHOU · LIVE</div>
+        <h1 id="page-title" class="large-title">今日精选</h1>
+      </div>
+      <div id="status-pill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="status-text">实时同步</span>
+      </div>
+    </header>
+
+    <!-- TAB 1: TODAY -->
+    <section id="tab-today" class="tab-view active">
+      <div class="search-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索活动、场馆或行政区..." />
+      </div>
+
+      <div class="segmented" id="cat-seg">
+        <button class="seg-btn active" data-cat="ALL">全部</button>
+        <button class="seg-btn" data-cat="展览">展览</button>
+        <button class="seg-btn" data-cat="演出">演出</button>
+        <button class="seg-btn" data-cat="沙龙">沙龙</button>
+      </div>
+
+      <div id="hero-slot"></div>
+
+      <div class="section-title">
+        <span>近期推荐</span>
+        <span id="list-count" class="section-count">0 场</span>
+      </div>
+      <div id="card-list" class="card-list"></div>
+    </section>
+
+    <!-- TAB 2: MAP -->
+    <section id="tab-map" class="tab-view">
+      <div class="map-frame">
+        <div id="radar-map"></div>
+        <div id="map-sheet" class="map-sheet" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAVED & BASE -->
+    <section id="tab-saved" class="tab-view">
+      <div class="tip-box">
+        <strong>添加到主屏幕像原生 App 一样打开：</strong><br />
+        iPhone Safari 点底部「分享」→「添加到主屏幕」；Android Chrome 点右上角「⋮」→「添加到主屏幕」。
+      </div>
+
+      <div class="section-title">
+        <span>我的想去 / 收藏</span>
+        <span id="saved-count" class="section-count">0 场</span>
+      </div>
+      <div id="saved-list" class="group-card"></div>
+
+      <div class="section-title">
+        <span>已拉黑主办方</span>
+        <span id="blacklist-count" class="section-count">0 个</span>
+      </div>
+      <div id="blacklist-list" class="group-card"></div>
+
+      <div class="group-card">
+        <div class="group-row">
+          <div>
+            <div style="font-weight:700;">数据源状态</div>
+            <div id="feed-updated" style="font-size:12px;color:var(--ink-3);margin-top:2px;">-</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-refresh" class="act-btn act-btn-primary" style="flex:0 0 auto;padding:0 12px;">刷新</button>
+            <button id="btn-logout" class="act-btn act-btn-danger" style="color:var(--red);">清除密钥</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Glass Bottom Tab Bar -->
+  <nav class="tab-bar" aria-label="主导航">
+    <button class="tab-btn active" data-tab="today">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+      <span>精选</span>
+    </button>
+    <button class="tab-btn" data-tab="map">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span>地图</span>
+    </button>
+    <button class="tab-btn" data-tab="saved">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span>已存</span>
+    </button>
+  </nav>
+
+  <script>
+    const VENUE_ANCHORS = [
+      { match: ['广东美术馆', '白鹅潭', '大湾区艺术中心'], venue: '白鹅潭大湾区艺术中心', district: '荔湾', lat: 23.1038, lng: 113.2329, metro: '1号线芳村站' },
+      { match: ['广东省博物馆'], venue: '广东省博物馆', district: '天河', lat: 23.1149, lng: 113.3266, metro: 'APM大剧院站' },
+      { match: ['广州大剧院'], venue: '广州大剧院', district: '天河', lat: 23.1137, lng: 113.3204, metro: 'APM大剧院站' },
+      { match: ['广州图书馆'], venue: '广州图书馆', district: '天河', lat: 23.1173, lng: 113.3264, metro: '3/5号线珠江新城' },
+      { match: ['星海音乐厅'], venue: '星海音乐厅', district: '越秀', lat: 23.1072, lng: 113.3078, metro: '二沙岛' },
+      { match: ['广州艺术博物院', '广州美术馆'], venue: '广州艺术博物院（广州美术馆）', district: '海珠', lat: 23.0956, lng: 113.3229, metro: '3/8号线客村/赤岗塔' },
+      { match: ['陈家祠', '民间工艺'], venue: '广东民间工艺博物馆（陈家祠）', district: '荔湾', lat: 23.1257, lng: 113.2454, metro: '1/8号线陈家祠' },
+      { match: ['南越王'], venue: '南越王博物院', district: '越秀', lat: 23.1376, lng: 113.2610, metro: '2号线越秀公园' },
+      { match: ['方所'], venue: '方所书店（太古汇店）', district: '天河', lat: 23.1342, lng: 113.3324, metro: '3号线石牌桥' },
+      { match: ['MAO Livehouse', '太古仓'], venue: 'MAO Livehouse 广州（太古仓店）', district: '海珠', lat: 23.0897, lng: 113.2557, metro: '8号线沙园/凤凰新村' },
+      { match: ['声音共和'], venue: '声音共和昨日世界', district: '海珠', lat: 23.0796, lng: 113.2718, metro: '海珠同创汇' },
+      { match: ['永庆坊'], venue: '永庆坊', district: '荔湾', lat: 23.1149, lng: 113.2371, metro: '1/6号线黄沙' },
+      { match: ['K11'], venue: '广州 K11 艺术空间', district: '天河', lat: 23.1180, lng: 113.3238, metro: 'APM花城大道' },
+      { match: ['TIT'], venue: 'TIT 创意园', district: '海珠', lat: 23.0968, lng: 113.3251, metro: '3/8号线客村' }
+    ];
+
+    const STORE_API = 'gz_radar_pwa_api';
+    const STORE_TOKEN = 'gz_radar_pwa_token';
+    const STORE_CACHE = 'gz_radar_pwa_cache_v1';
+
+    const params = new URLSearchParams(location.search);
+    const qApi = (params.get('api') || params.get('gas') || '').trim();
+    const qToken = (params.get('k') || params.get('token') || '').trim();
+    if (qApi) { try { localStorage.setItem(STORE_API, qApi); } catch (_) {} }
+    if (qToken) { try { localStorage.setItem(STORE_TOKEN, qToken); } catch (_) {} }
+    if (qApi || qToken) {
+      history.replaceState({}, document.title, location.pathname + location.hash);
+    }
+
+    const boot = {
+      api: (function () { try { return localStorage.getItem(STORE_API) || ''; } catch (_) { return ''; } })(),
+      token: (function () { try { return localStorage.getItem(STORE_TOKEN) || ''; } catch (_) { return ''; } })(),
+      feed: { items: [], feed_updated_at: '' },
+      saved: [],
+      blacklist: []
+    };
+
+    const state = {
+      events: [],
+      savedMap: new Map(),
+      blacklist: new Set(),
+      category: 'ALL',
+      query: '',
+      activeTab: 'today',
+      selectedEventId: null
+    };
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    function matchAnchor(item) {
+      const hay = `${item.venue || ''} ${item.address || ''} ${item.title || ''}`;
+      for (const a of VENUE_ANCHORS) {
+        if (a.match.some((k) => hay.includes(k))) return a;
+      }
+      return null;
+    }
+
+    function normalizeCategory(raw) {
+      const s = String(raw || '展览');
+      if (s.includes('音乐') || s.includes('戏剧') || s.includes('演出')) return '演出';
+      if (s.includes('沙龙') || s.includes('工作坊') || s.includes('读书') || s.includes('社交')) return '沙龙';
+      return '展览';
+    }
+
+    function buildEvents() {
+      const rawItems = (boot.feed && Array.isArray(boot.feed.items)) ? boot.feed.items : [];
+      if (rawItems.length === 0) return [];
+      return rawItems.map((item, idx) => {
+        const anchor = matchAnchor(item);
+        const start = item.start_time ? String(item.start_time).slice(0, 10) : '';
+        const end = item.end_time ? String(item.end_time).slice(0, 10) : '';
+        const timeLabel = start && end && start !== end ? `${start} 至 ${end}` : (start || end || '详见原链接');
+        const id = item.id || ('ev_' + btoa(unescape(encodeURIComponent(item.source_url || item.title))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 14));
+        return {
+          id,
+          title: item.title || (anchor ? anchor.venue : '广州活动'),
+          venue: item.venue || (anchor ? anchor.venue : '广州'),
+          district: item.district || (anchor ? anchor.district : '越秀'),
+          category: normalizeCategory(item.category),
+          raw_category: item.category || '展览',
+          organizer: item.organizer || item.source_name || '官方渠道',
+          time_label: timeLabel,
+          price: item.price || '详见官方',
+          metro: (anchor && anchor.metro) ? anchor.metro : '',
+          source_url: item.source_url || '',
+          solo_friendly: item.solo_friendly !== false,
+          lat: typeof item.lat === 'number' ? item.lat : (anchor ? anchor.lat : 23.1291),
+          lng: typeof item.lng === 'number' ? item.lng : (anchor ? anchor.lng : 113.2644)
+        };
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    async function callGAS(payload, cb) {
+      if (!boot.api || !boot.token) return;
+      try {
+        const res = await fetch(boot.api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ ...payload, token: boot.token })
+        });
+        const json = await res.json();
+        if (cb) cb(json);
+        if (json && json.ok === false) showToast('同步失败：' + (json.error || '请检查密钥'));
+      } catch (_) {
+        showToast('网络波动，已先在本地更新');
+      }
+    }
+
+    function appleMapsUrl(ev) {
+      return `https://maps.apple.com/?ll=${ev.lat.toFixed(5)},${ev.lng.toFixed(5)}&q=${encodeURIComponent(ev.venue || ev.title)}`;
+    }
+
+    function getFiltered() {
+      const q = state.query.trim().toLowerCase();
+      return state.events.filter((ev) => {
+        if (state.blacklist.has(ev.organizer)) return false;
+        if (state.category !== 'ALL' && ev.category !== state.category) return false;
+        if (q) {
+          const hay = `${ev.title} ${ev.venue} ${ev.district} ${ev.organizer}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function toggleSave(ev) {
+      const isSaved = state.savedMap.has(ev.id);
+      if (isSaved) {
+        state.savedMap.delete(ev.id);
+        renderAll();
+        showToast('已移出收藏');
+        callGAS({ action: 'UNSAVE_EVENT', id: ev.id });
+      } else {
+        state.savedMap.set(ev.id, { event_id: ev.id, title: ev.title, venue: ev.venue, status: 'want_to_go' });
+        renderAll();
+        showToast('已加入想去清单');
+        callGAS({ action: 'SAVE_EVENT', id: ev.id, title: ev.title, venue: ev.venue, end_time: ev.time_label.split(' 至 ').pop() || '' });
+      }
+    }
+
+    function blockOrg(org) {
+      if (!org) return;
+      state.blacklist.add(org);
+      renderAll();
+      showToast(`已拉黑「${org}」`);
+      callGAS({ action: 'BLACKLIST_ORG', organizer: org, reason: 'USER_MOBILE_BLOCK' });
+    }
+
+    function unblockOrg(org) {
+      state.blacklist.delete(org);
+      renderAll();
+      showToast(`已解除「${org}」`);
+      callGAS({ action: 'UNBLOCK_ORG', organizer: org });
+    }
+
+    function renderToday() {
+      const list = getFiltered();
+      document.getElementById('list-count').textContent = `${list.length} 场`;
+
+      const heroSlot = document.getElementById('hero-slot');
+      if (list.length > 0 && !state.query && state.category === 'ALL') {
+        const h = list[0];
+        const saved = state.savedMap.has(h.id);
+        heroSlot.innerHTML = `
+          <div class="hero-card">
+            <div class="hero-glow"></div>
+            <div class="hero-inner">
+              <div class="hero-kicker">
+                <span>今日主打 · ${esc(h.raw_category)}</span>
+                <span>${esc(h.district)}</span>
+              </div>
+              <div class="hero-title">${esc(h.title)}</div>
+              <div class="hero-meta">
+                <span>${esc(h.venue)} · ${esc(h.price)}</span>
+                <span>${esc(h.time_label)}</span>
+              </div>
+              <div class="hero-actions">
+                <button class="hero-btn ${saved ? 'hero-btn-saved' : 'hero-btn-primary'}" onclick="toggleSaveById('${esc(h.id)}')">${saved ? '已想去' : '想去'}</button>
+                <a class="hero-btn hero-btn-ghost" href="${appleMapsUrl(h)}" target="_blank" rel="noopener">导航</a>
+                ${h.source_url ? `<a class="hero-btn hero-btn-ghost" href="${esc(h.source_url)}" target="_blank" rel="noopener">原文</a>` : ''}
+              </div>
+            </div>
+          </div>`;
+      } else {
+        heroSlot.innerHTML = '';
+      }
+
+      const cardList = document.getElementById('card-list');
+      const rest = (list.length > 0 && !state.query && state.category === 'ALL') ? list.slice(1) : list;
+      if (rest.length === 0 && !heroSlot.innerHTML) {
+        cardList.innerHTML = `<div class="empty-state">没有匹配的活动，换个筛选词试试</div>`;
+        return;
+      }
+
+      cardList.innerHTML = rest.map((ev) => {
+        const saved = state.savedMap.has(ev.id);
+        const badgeCls = ev.category === '演出' ? 'badge-amber' : (ev.category === '沙龙' ? 'badge-green' : 'badge-blue');
+        return `
+          <article class="event-card">
+            <div class="card-top">
+              <span class="badge ${badgeCls}">${esc(ev.raw_category)}</span>
+              <span class="card-district">${esc(ev.district)}${ev.solo_friendly ? ' · 适合独行' : ''}</span>
+            </div>
+            <div class="card-title">${esc(ev.title)}</div>
+            <div class="card-detail">
+              <span>${esc(ev.venue)}${ev.metro ? '（' + esc(ev.metro) + '）' : ''}</span>
+              <span>${esc(ev.time_label)} · ${esc(ev.price)}</span>
+            </div>
+            <div class="card-actions">
+              <button class="act-btn ${saved ? 'act-btn-saved' : 'act-btn-primary'}" onclick="toggleSaveById('${esc(ev.id)}')">${saved ? '已想去' : '想去'}</button>
+              <a class="act-btn" href="${appleMapsUrl(ev)}" target="_blank" rel="noopener">导航</a>
+              ${ev.source_url ? `<a class="act-btn" href="${esc(ev.source_url)}" target="_blank" rel="noopener">原文</a>` : ''}
+              <button class="act-btn act-btn-danger" title="拉黑主办方" onclick="blockOrgByName('${esc(ev.organizer)}')">拉黑</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    let mapInstance = null;
+    let markerLayer = null;
+
+    function initMapIfNeeded() {
+      if (mapInstance) {
+        setTimeout(() => mapInstance.invalidateSize(), 120);
+        return;
+      }
+      mapInstance = L.map('radar-map', { zoomControl: false }).setView([23.116, 113.29], 12);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: '© Esri'
+      }).addTo(mapInstance);
+      markerLayer = L.layerGroup().addTo(mapInstance);
+      setTimeout(() => mapInstance.invalidateSize(), 150);
+    }
+
+    function renderMap() {
+      if (state.activeTab !== 'map') return;
+      initMapIfNeeded();
+      markerLayer.clearLayers();
+      const list = getFiltered();
+      list.forEach((ev) => {
+        const saved = state.savedMap.has(ev.id);
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="map-pin ${saved ? 'saved' : ''}"><div class="map-pin-inner"></div></div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 24]
+        });
+        L.marker([ev.lat, ev.lng], { icon })
+          .addTo(markerLayer)
+          .on('click', () => showMapSheet(ev));
+      });
+    }
+
+    function showMapSheet(ev) {
+      const sheet = document.getElementById('map-sheet');
+      const saved = state.savedMap.has(ev.id);
+      sheet.style.display = 'block';
+      sheet.innerHTML = `
+        <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:3px;">${esc(ev.district)} · ${esc(ev.raw_category)}</div>
+        <div style="font-size:14.5px;font-weight:700;margin-bottom:4px;">${esc(ev.title)}</div>
+        <div style="font-size:12px;color:var(--ink-2);margin-bottom:10px;">${esc(ev.venue)} · ${esc(ev.time_label)}</div>
+        <div style="display:flex;gap:8px;">
+          <button class="act-btn ${saved ? 'act-btn-saved' : 'act-btn-primary'}" onclick="toggleSaveById('${esc(ev.id)}');showMapSheetById('${esc(ev.id)}')">${saved ? '已想去' : '想去'}</button>
+          <a class="act-btn" href="${appleMapsUrl(ev)}" target="_blank" rel="noopener">Apple 地图导航</a>
+          ${ev.source_url ? `<a class="act-btn" href="${esc(ev.source_url)}" target="_blank" rel="noopener">原文</a>` : ''}
+        </div>`;
+    }
+
+    function renderSaved() {
+      const savedArr = Array.from(state.savedMap.values());
+      document.getElementById('saved-count').textContent = `${savedArr.length} 场`;
+      const savedEl = document.getElementById('saved-list');
+      if (savedArr.length === 0) {
+        savedEl.innerHTML = `<div class="empty-state">还没有收藏的活动，去「精选」点一下「想去」吧</div>`;
+      } else {
+        savedEl.innerHTML = savedArr.map((s) => `
+          <div class="group-row">
+            <div style="min-width:0;">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.title || s.event_id)}</div>
+              <div style="font-size:12px;color:var(--ink-3);">${esc(s.venue || '')}</div>
+            </div>
+            <button class="act-btn act-btn-danger" style="color:var(--red);" onclick="toggleSaveById('${esc(s.event_id)}')">移除</button>
+          </div>`).join('');
+      }
+
+      const blArr = Array.from(state.blacklist);
+      document.getElementById('blacklist-count').textContent = `${blArr.length} 个`;
+      const blEl = document.getElementById('blacklist-list');
+      if (blArr.length === 0) {
+        blEl.innerHTML = `<div class="empty-state">当前没有拉黑主办方</div>`;
+      } else {
+        blEl.innerHTML = blArr.map((org) => `
+          <div class="group-row">
+            <span style="font-weight:600;">${esc(org)}</span>
+            <button class="act-btn act-btn-primary" style="flex:0 0 auto;padding:0 12px;" onclick="unblockOrgByName('${esc(org)}')">解除</button>
+          </div>`).join('');
+      }
+
+      const upd = (boot.feed && boot.feed.feed_updated_at) ? boot.feed.feed_updated_at.slice(0, 16).replace('T', ' ') : '尚未同步';
+      document.getElementById('feed-updated').textContent = `最近更新：${upd} · 共 ${state.events.length} 条`;
+    }
+
+    function renderAll() {
+      renderToday();
+      renderMap();
+      renderSaved();
+      document.getElementById('status-text').textContent = `${getFiltered().length} 条真实活动`;
+    }
+
+    window.toggleSaveById = (id) => {
+      const ev = state.events.find((x) => x.id === id) || { id, title: id, venue: '', time_label: '' };
+      toggleSave(ev);
+    };
+    window.showMapSheetById = (id) => {
+      const ev = state.events.find((x) => x.id === id);
+      if (ev) showMapSheet(ev);
+    };
+    window.blockOrgByName = (org) => blockOrg(org);
+    window.unblockOrgByName = (org) => unblockOrg(org);
+
+    // Date kicker
+    const now = new Date();
+    const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    document.getElementById('date-kicker').textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${weekDays[now.getDay()]} · 广州`;
+
+    // Tab switching
+    const titles = { today: '今日精选', map: '活动地图', saved: '已存与设置' };
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === 'tab-' + tab));
+        document.getElementById('page-title').textContent = titles[tab] || '今日精选';
+        if (tab === 'map') renderMap();
+      });
+    });
+
+    // Category filter
+    document.querySelectorAll('#cat-seg .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.category = btn.dataset.cat;
+        document.querySelectorAll('#cat-seg .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    // Search
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.query = e.target.value;
+      renderAll();
+    });
+
+    function applyBootstrap(feed, personal) {
+      boot.feed = feed || { items: [], feed_updated_at: '' };
+      state.savedMap = new Map();
+      state.blacklist = new Set();
+      if (personal && Array.isArray(personal.saved)) {
+        personal.saved.forEach((s) => { if (s && s.event_id) state.savedMap.set(String(s.event_id), s); });
+      }
+      if (personal && Array.isArray(personal.blacklist)) {
+        personal.blacklist.forEach((o) => state.blacklist.add(o));
+      }
+      state.events = buildEvents();
+      renderAll();
+    }
+
+    async function syncFromGAS(showErr) {
+      const lockEl = document.getElementById('lock-overlay');
+      const errEl = document.getElementById('lock-err');
+      if (!boot.api || !boot.token) {
+        lockEl.classList.remove('hidden');
+        document.getElementById('lock-api').value = boot.api;
+        return false;
+      }
+      const sep = boot.api.includes('?') ? '&' : '?';
+      try {
+        const [feedRes, allRes] = await Promise.all([
+          fetch(`${boot.api}${sep}view=feed&token=${encodeURIComponent(boot.token)}`, { cache: 'no-cache' }),
+          fetch(`${boot.api}${sep}view=all&token=${encodeURIComponent(boot.token)}`, { cache: 'no-cache' })
+        ]);
+        const feedJson = await feedRes.json();
+        const allJson = await allRes.json();
+        if (!feedJson.ok && feedJson.error === 'UNAUTHORIZED') {
+          throw new Error('密钥不正确（UNAUTHORIZED）');
+        }
+        if (!allJson.ok && allJson.error === 'UNAUTHORIZED') {
+          throw new Error('密钥不正确（UNAUTHORIZED）');
+        }
+        lockEl.classList.add('hidden');
+        errEl.textContent = '';
+        applyBootstrap(feedJson, allJson);
+        try {
+          localStorage.setItem(STORE_CACHE, JSON.stringify({ feed: feedJson, personal: allJson }));
+        } catch (_) {}
+        return true;
+      } catch (err) {
+        if (showErr) errEl.textContent = err.message || '连接失败，请核对 URL 与密钥';
+        if (String(err.message || '').includes('UNAUTHORIZED')) {
+          lockEl.classList.remove('hidden');
+        }
+        return false;
+      }
+    }
+
+    document.getElementById('lock-btn').addEventListener('click', async () => {
+      const api = document.getElementById('lock-api').value.trim();
+      const tok = document.getElementById('lock-token').value.trim();
+      const errEl = document.getElementById('lock-err');
+      if (!api.startsWith('https://') || !tok) {
+        errEl.textContent = '请完整填写 https:// 后端地址与密钥';
+        return;
+      }
+      errEl.textContent = '正在校验密钥...';
+      boot.api = api;
+      boot.token = tok;
+      const ok = await syncFromGAS(true);
+      if (ok) {
+        try {
+          localStorage.setItem(STORE_API, api);
+          localStorage.setItem(STORE_TOKEN, tok);
+        } catch (_) {}
+        showToast('已解锁并同步最新活动');
+      }
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', async () => {
+      showToast('正在同步最新活动...');
+      const ok = await syncFromGAS(true);
+      if (ok) showToast('已同步最新活动');
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORE_TOKEN);
+        localStorage.removeItem(STORE_CACHE);
+      } catch (_) {}
+      boot.token = '';
+      state.events = [];
+      state.savedMap = new Map();
+      state.blacklist = new Set();
+      renderAll();
+      document.getElementById('lock-api').value = boot.api;
+      document.getElementById('lock-token').value = '';
+      document.getElementById('lock-overlay').classList.remove('hidden');
+      showToast('已清除本地密钥');
+    });
+
+    // Hydrate from local cache only if token is already present on this device
+    if (boot.api && boot.token) {
+      document.getElementById('lock-overlay').classList.add('hidden');
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORE_CACHE) || 'null');
+        if (cached && cached.feed) applyBootstrap(cached.feed, cached.personal);
+      } catch (_) {}
+      syncFromGAS(false);
+    } else {
+      document.getElementById('lock-api').value = boot.api;
+      document.getElementById('lock-overlay').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
