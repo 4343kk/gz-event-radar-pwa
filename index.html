@@ -67,7 +67,7 @@
 
     /* Segmented filter */
     .segmented {
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(5, 1fr);
       background: rgba(118, 118, 128, 0.12); border-radius: 12px; padding: 3px; margin-bottom: 16px;
     }
     .seg-btn {
@@ -145,6 +145,7 @@
     .thumb-grad-exhibit { background: linear-gradient(135deg, #2563EB, #4F46E5); }
     .thumb-grad-show { background: linear-gradient(135deg, #D97706, #E11D48); }
     .thumb-grad-salon { background: linear-gradient(135deg, #059669, #0D9488); }
+    .thumb-grad-scenic { background: linear-gradient(135deg, #0EA5E9, #10B981, #F59E0B); }
     .thumb-label { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.92; text-align: center; padding: 6px; }
 
     .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -221,6 +222,7 @@
     }
     .map-pin.show { background: var(--amber); }
     .map-pin.salon { background: var(--green); }
+    .map-pin.scenic { background: #0EA5E9; }
     .map-pin.saved { box-shadow: 0 0 0 3px rgba(22,163,74,0.45), 0 5px 14px rgba(0,0,0,0.28); }
     .map-pin-inner { width: 8px; height: 8px; border-radius: 50%; background: #FFF; transform: rotate(45deg); }
 
@@ -365,6 +367,7 @@
         <button class="seg-btn" data-cat="展览">展览</button>
         <button class="seg-btn" data-cat="演出">演出</button>
         <button class="seg-btn" data-cat="沙龙">沙龙</button>
+        <button class="seg-btn" data-cat="风景">风景</button>
       </div>
 
       <div id="hero-slot"></div>
@@ -454,7 +457,17 @@
       { match: ['声音共和'], venue: '声音共和昨日世界', district: '海珠', lat: 23.0796, lng: 113.2718, metro: '海珠同创汇' },
       { match: ['永庆坊'], venue: '永庆坊', district: '荔湾', lat: 23.1149, lng: 113.2371, metro: '1/6号线黄沙' },
       { match: ['K11'], venue: '广州 K11 艺术空间', district: '天河', lat: 23.1180, lng: 113.3238, metro: 'APM花城大道' },
-      { match: ['TIT'], venue: 'TIT 创意园', district: '海珠', lat: 23.0968, lng: 113.3251, metro: '3/8号线客村' }
+      { match: ['TIT'], venue: 'TIT 创意园', district: '海珠', lat: 23.0968, lng: 113.3251, metro: '3/8号线客村' },
+      { match: ['海心桥', '海心沙'], venue: '海心桥 / 海心沙亚运公园', district: '天河', lat: 23.1128, lng: 113.3247, metro: 'APM海心沙站' },
+      { match: ['二沙岛'], venue: '二沙岛宏城公园/江边绿道', district: '越秀', lat: 23.1066, lng: 113.3095, metro: '二沙岛' },
+      { match: ['沙面'], venue: '沙面岛历史建筑群', district: '荔湾', lat: 23.1072, lng: 113.2423, metro: '1/6号线黄沙站' },
+      { match: ['白云山'], venue: '白云山风景区（摩星岭）', district: '白云', lat: 23.1818, lng: 113.2974, metro: '白云山南门' },
+      { match: ['麓湖'], venue: '麓湖公园 / 聚芳园', district: '越秀', lat: 23.1563, lng: 113.2856, metro: '麓湖公园站' },
+      { match: ['海珠湿地', '海珠湖'], venue: '海珠国家湿地公园', district: '海珠', lat: 23.0719, lng: 113.3372, metro: '3号线大塘站' },
+      { match: ['大夫山'], venue: '大夫山森林公园', district: '番禺', lat: 22.9522, lng: 113.3118, metro: '3号线汉溪长隆转公交' },
+      { match: ['太古仓'], venue: '太古仓码头江畔', district: '海珠', lat: 23.0897, lng: 113.2557, metro: '8号线沙园/凤凰新村' },
+      { match: ['东山口'], venue: '东山口历史街区', district: '越秀', lat: 23.1243, lng: 113.2952, metro: '1/6号线东山口' },
+      { match: ['花城广场'], venue: '花城广场', district: '天河', lat: 23.1189, lng: 113.3243, metro: 'APM花城大道' }
     ];
 
     const TILE_LAYERS = {
@@ -563,6 +576,7 @@
 
     function normalizeCategory(raw) {
       const s = String(raw || '展览');
+      if (s.includes('风景') || s.includes('景观') || s.includes('公园') || s.includes('日落') || s.includes('江景') || s.includes('古村') || s.toLowerCase().includes('citywalk')) return '风景';
       if (s.includes('音乐') || s.includes('戏剧') || s.includes('演出') || s.includes('演唱')) return '演出';
       if (s.includes('沙龙') || s.includes('工作坊') || s.includes('读书') || s.includes('社交')) return '沙龙';
       return '展览';
@@ -596,6 +610,8 @@
           price: item.price || '详见官方',
           summary: String(item.summary || '').trim(),
           booking_note: String(item.booking_note || '').trim(),
+          best_time: String(item.best_time || '').trim(),
+          photo_tip: String(item.photo_tip || '').trim(),
           tags,
           image_url: (item.image_url && String(item.image_url).startsWith('https://')) ? String(item.image_url).trim() : '',
           metro: (anchor && anchor.metro) ? anchor.metro : '',
@@ -613,6 +629,7 @@
     }
 
     function gradClass(cat) {
+      if (cat === '风景') return 'thumb-grad-scenic';
       return cat === '演出' ? 'thumb-grad-show' : (cat === '沙龙' ? 'thumb-grad-salon' : 'thumb-grad-exhibit');
     }
 
@@ -720,6 +737,8 @@
           ${ev.address ? `<div class="detail-row"><span>地址</span><span>${esc(ev.address)}</span></div>` : ''}
           ${ev.metro ? `<div class="detail-row"><span>交通</span><span>${esc(ev.metro)}</span></div>` : ''}
           <div class="detail-row"><span>费用</span><span>${esc(ev.price)}</span></div>
+          ${ev.best_time ? `<div class="detail-row"><span>最佳时段</span><span>${esc(ev.best_time)}</span></div>` : ''}
+          ${ev.photo_tip ? `<div class="detail-row"><span>机位/贴士</span><span>${esc(ev.photo_tip)}</span></div>` : ''}
           ${ev.booking_note ? `<div class="detail-row"><span>预约</span><span>${esc(ev.booking_note)}</span></div>` : ''}
           <div class="detail-row"><span>主办</span><span>${esc(ev.organizer)}</span></div>
           <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;">
@@ -910,7 +929,7 @@
 
       list.forEach((ev) => {
         const saved = state.savedMap.has(ev.id);
-        const catCls = ev.category === '演出' ? 'show' : (ev.category === '沙龙' ? 'salon' : '');
+        const catCls = ev.category === '风景' ? 'scenic' : (ev.category === '演出' ? 'show' : (ev.category === '沙龙' ? 'salon' : ''));
         const orderNum = routeOrder.get(ev.id);
         const inner = orderNum
           ? `<span style="color:#FFF;font-size:11px;font-weight:800;transform:rotate(45deg);">${orderNum}</span>`
