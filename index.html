@@ -18,7 +18,7 @@
     :root {
       --bg: #F2F2F7;
       --surface: #FFFFFF;
-      --surface-2: #F9F9FB;
+      --surface-2: #F7F7FA;
       --ink: #1C1C1E;
       --ink-2: #52525B;
       --ink-3: #8E8E93;
@@ -29,13 +29,13 @@
       --red: #FF3B30;
       --red-soft: rgba(255, 59, 48, 0.10);
       --amber: #D97706;
-      --amber-soft: rgba(217, 119, 6, 0.11);
-      --sep: rgba(60, 60, 67, 0.11);
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --sep: rgba(60, 60, 67, 0.10);
       --radius-xl: 24px;
       --radius-lg: 18px;
       --radius-md: 13px;
-      --shadow-hero: 0 16px 38px rgba(15, 23, 42, 0.18);
-      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.045);
+      --shadow-hero: 0 18px 40px rgba(15, 23, 42, 0.20);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.05);
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Inter", sans-serif;
     }
 
@@ -50,530 +50,276 @@
       min-height: 100%;
     }
 
-    body {
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
-    }
+    body { padding-bottom: calc(98px + env(safe-area-inset-bottom)); }
 
-    .app-shell {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 16px 16px 0;
-    }
+    .app-shell { max-width: 540px; margin: 0 auto; padding: 16px 16px 0; }
 
     /* Header */
-    .app-header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-top: 4px;
-    }
-
-    .date-kicker {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--ink-3);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-
-    .large-title {
-      font-size: 31px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
-    }
-
+    .app-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; padding-top: 4px; }
+    .date-kicker { font-size: 11.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 2px; }
+    .large-title { font-size: 31px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--sep);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-2);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+      border-radius: 999px; background: rgba(255,255,255,0.92); border: 1px solid var(--sep);
+      font-size: 11.5px; font-weight: 600; color: var(--ink-2); box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 
     /* Segmented filter */
     .segmented {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: rgba(118, 118, 128, 0.12);
-      border-radius: 12px;
-      padding: 3px;
-      margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(118, 118, 128, 0.12); border-radius: 12px; padding: 3px; margin-bottom: 16px;
     }
-
     .seg-btn {
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-2);
-      padding: 7px 4px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      border: none; background: transparent; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      color: var(--ink-2); padding: 7px 4px; border-radius: 9px; cursor: pointer; transition: all 0.18s ease;
     }
-
-    .seg-btn.active {
-      background: #FFFFFF;
-      color: var(--ink);
-      font-weight: 700;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09);
-    }
+    .seg-btn.active { background: #FFF; color: var(--ink); font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.09); }
 
     /* Search */
-    .search-wrap {
-      position: relative;
-      margin-bottom: 14px;
-    }
-
+    .search-wrap { position: relative; margin-bottom: 14px; }
     .search-input {
-      width: 100%;
-      height: 38px;
-      padding: 0 14px 0 36px;
-      border: none;
-      border-radius: 12px;
-      background: rgba(118, 118, 128, 0.12);
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--ink);
-      outline: none;
+      width: 100%; height: 38px; padding: 0 14px 0 36px; border: none; border-radius: 12px;
+      background: rgba(118, 118, 128, 0.12); font-family: inherit; font-size: 14px; color: var(--ink); outline: none;
     }
+    .search-input:focus { background: #FFF; box-shadow: 0 0 0 2px rgba(0,122,255,0.25); }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
 
-    .search-input:focus {
-      background: #FFFFFF;
-      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.25);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-3);
-      pointer-events: none;
-    }
-
-    /* Hero Story Card */
+    /* Hero Story Card with Full-Bleed Cover Image */
     .hero-card {
-      position: relative;
-      border-radius: var(--radius-xl);
-      overflow: hidden;
+      position: relative; border-radius: var(--radius-xl); overflow: hidden; min-height: 256px;
       background: linear-gradient(145deg, #0F172A 0%, #1E293B 55%, #111827 100%);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-hero);
-      margin-bottom: 20px;
-      padding: 22px 20px 18px;
+      color: #FFF; box-shadow: var(--shadow-hero); margin-bottom: 20px;
+      display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer;
     }
-
+    .hero-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+    }
+    .hero-scrim {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(15,23,42,0.22) 0%, rgba(15,23,42,0.52) 45%, rgba(15,23,42,0.92) 100%);
+    }
     .hero-glow {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0; z-index: 0;
       background:
-        radial-gradient(circle at 86% 14%, rgba(0, 122, 255, 0.55), transparent 46%),
-        radial-gradient(circle at 12% 84%, rgba(16, 185, 129, 0.34), transparent 52%);
-      pointer-events: none;
+        radial-gradient(circle at 86% 16%, rgba(0,122,255,0.52), transparent 46%),
+        radial-gradient(circle at 12% 84%, rgba(16,185,129,0.34), transparent 52%);
     }
-
-    .hero-inner { position: relative; z-index: 1; }
-
+    .hero-inner { position: relative; z-index: 2; padding: 20px; }
     .hero-kicker {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.72);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(255,255,255,0.82); margin-bottom: 7px; display: flex; justify-content: space-between;
     }
-
-    .hero-title {
-      font-size: 21px;
-      font-weight: 800;
-      line-height: 1.28;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
+    .hero-title { font-size: 21px; font-weight: 800; line-height: 1.28; letter-spacing: -0.02em; margin-bottom: 7px; }
+    .hero-summary {
+      font-size: 12.5px; color: rgba(255,255,255,0.85); line-height: 1.45; margin-bottom: 10px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-
-    .hero-meta {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.82);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 16px;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .hero-meta { font-size: 12.5px; color: rgba(255,255,255,0.80); margin-bottom: 14px; display: flex; flex-direction: column; gap: 2px; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .hero-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: none;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 15px; border-radius: 999px; border: none; font-family: inherit;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
     }
-
-    .hero-btn:active { transform: scale(0.96); }
-    .hero-btn-primary { background: #FFFFFF; color: #0F172A; }
-    .hero-btn-ghost { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
-    .hero-btn-saved { background: #34C759; color: #FFFFFF; }
+    .hero-btn-primary { background: #FFF; color: #0F172A; }
+    .hero-btn-ghost { background: rgba(255,255,255,0.20); backdrop-filter: blur(8px); color: #FFF; }
+    .hero-btn-saved { background: #34C759; color: #FFF; }
 
     /* Section title */
-    .section-title {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin: 4px 2px 10px;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.015em;
-    }
+    .section-title { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.015em; }
+    .section-count { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
 
-    .section-count {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-3);
-    }
-
-    /* Event Cards */
-    .card-list { display: flex; flex-direction: column; gap: 12px; }
-
+    /* Event Cards with Cover Thumbnails */
+    .card-list { display: flex; flex-direction: column; gap: 13px; }
     .event-card {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      padding: 15px 16px;
-      box-shadow: var(--shadow-card);
-      border: 1px solid rgba(0, 0, 0, 0.03);
+      background: var(--surface); border-radius: var(--radius-lg); overflow: hidden;
+      box-shadow: var(--shadow-card); border: 1px solid rgba(0,0,0,0.03);
     }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 7px;
+    .card-main { display: flex; gap: 13px; padding: 14px 14px 10px; cursor: pointer; }
+    .card-thumb {
+      width: 92px; height: 92px; flex-shrink: 0; border-radius: 14px; overflow: hidden;
+      position: relative; display: flex; align-items: center; justify-content: center; color: #FFF;
     }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-grad-exhibit { background: linear-gradient(135deg, #2563EB, #4F46E5); }
+    .thumb-grad-show { background: linear-gradient(135deg, #D97706, #E11D48); }
+    .thumb-grad-salon { background: linear-gradient(135deg, #059669, #0D9488); }
+    .thumb-label { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.92; text-align: center; padding: 6px; }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
+    .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
     .badge-blue { background: var(--blue-soft); color: var(--blue); }
     .badge-green { background: var(--green-soft); color: var(--green); }
     .badge-amber { background: var(--amber-soft); color: var(--amber); }
-
-    .card-district {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-3);
-    }
-
+    .card-district { font-size: 11px; font-weight: 600; color: var(--ink-3); }
     .card-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--ink);
-      margin-bottom: 6px;
+      font-size: 14.5px; font-weight: 700; line-height: 1.32; color: var(--ink); margin-bottom: 4px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-
-    .card-detail {
-      font-size: 12.5px;
-      color: var(--ink-2);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      margin-bottom: 12px;
+    .card-summary {
+      font-size: 12px; color: var(--ink-2); line-height: 1.4; margin-bottom: 5px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--sep);
-    }
+    .card-detail { font-size: 11.5px; color: var(--ink-3); display: flex; flex-direction: column; gap: 2px; margin-top: auto; }
+    .tag-row { display: flex; gap: 5px; flex-wrap: wrap; padding: 0 14px 10px; }
+    .tag-chip { font-size: 10.5px; font-weight: 600; color: var(--ink-2); background: var(--surface-2); padding: 2px 8px; border-radius: 6px; }
+    .card-actions { display: flex; align-items: center; gap: 7px; padding: 9px 14px 11px; border-top: 1px solid var(--sep); }
 
     .act-btn {
-      flex: 1;
-      height: 32px;
-      border-radius: 10px;
-      border: none;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      text-decoration: none;
-      background: var(--surface-2);
-      color: var(--ink-2);
-      transition: transform 0.12s ease;
+      flex: 1; height: 32px; border-radius: 10px; border: none; font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 4px; text-decoration: none;
+      background: var(--surface-2); color: var(--ink-2); transition: transform 0.12s ease;
     }
-
     .act-btn:active { transform: scale(0.96); }
     .act-btn-primary { background: var(--blue-soft); color: var(--blue); }
     .act-btn-saved { background: var(--green-soft); color: var(--green); }
-    .act-btn-danger { flex: 0 0 auto; padding: 0 11px; color: var(--ink-3); }
-    .act-btn-danger:hover { background: var(--red-soft); color: var(--red); }
+    .act-btn-danger { flex: 0 0 auto; padding: 0 10px; color: var(--ink-3); }
 
-    /* Map Tab */
-    .map-frame {
-      position: relative;
-      width: 100%;
-      height: calc(100vh - 210px);
-      min-height: 400px;
-      border-radius: var(--radius-xl);
-      overflow: hidden;
-      box-shadow: var(--shadow-card);
-      border: 1px solid var(--sep);
-      background: #E9EEF5;
+    /* Map Tab (Crisp @2x Layers + Controls) */
+    .map-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;
     }
+    .map-chips::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      flex-shrink: 0; border: 1px solid var(--sep); background: #FFF; color: var(--ink-2);
+      padding: 6px 12px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip-btn.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
 
+    .map-frame {
+      position: relative; width: 100%; height: calc(100vh - 235px); min-height: 410px;
+      border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-card);
+      border: 1px solid var(--sep); background: #E9EEF5;
+    }
     #radar-map { width: 100%; height: 100%; }
 
+    .layer-switcher {
+      position: absolute; top: 12px; right: 12px; z-index: 650;
+      display: flex; background: rgba(255,255,255,0.92); backdrop-filter: blur(14px);
+      border-radius: 999px; padding: 3px; border: 1px solid var(--sep); box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+    }
+    .layer-btn {
+      border: none; background: transparent; padding: 5px 10px; border-radius: 999px;
+      font-family: inherit; font-size: 11px; font-weight: 700; color: var(--ink-2); cursor: pointer;
+    }
+    .layer-btn.active { background: var(--ink); color: #FFF; }
+
+    .fit-btn {
+      position: absolute; top: 12px; left: 12px; z-index: 650;
+      border: 1px solid var(--sep); background: rgba(255,255,255,0.92); backdrop-filter: blur(14px);
+      border-radius: 999px; padding: 6px 11px; font-family: inherit; font-size: 11.5px; font-weight: 700;
+      color: var(--ink); box-shadow: 0 6px 18px rgba(0,0,0,0.10); cursor: pointer;
+    }
+
     .map-pin {
-      width: 24px;
-      height: 24px;
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-45deg);
-      background: var(--blue);
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 4px 10px rgba(0, 122, 255, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+      background: var(--blue); border: 2.5px solid #FFF; box-shadow: 0 5px 14px rgba(0,0,0,0.28);
+      display: flex; align-items: center; justify-content: center;
     }
-    .map-pin.saved { background: var(--green); }
-    .map-pin-inner {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      transform: rotate(45deg);
-    }
+    .map-pin.show { background: var(--amber); }
+    .map-pin.salon { background: var(--green); }
+    .map-pin.saved { box-shadow: 0 0 0 3px rgba(22,163,74,0.45), 0 5px 14px rgba(0,0,0,0.28); }
+    .map-pin-inner { width: 8px; height: 8px; border-radius: 50%; background: #FFF; transform: rotate(45deg); }
 
     .map-sheet {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      z-index: 600;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-radius: 18px;
-      padding: 13px 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-      border: 1px solid var(--sep);
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 650;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(18px);
+      border-radius: 18px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); border: 1px solid var(--sep);
     }
+
+    /* Event Detail Modal (App Store Sheet) */
+    .detail-backdrop {
+      position: fixed; inset: 0; z-index: 1500; background: rgba(15,23,42,0.46); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .detail-backdrop.hidden { display: none; }
+    .detail-sheet {
+      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border-radius: 26px 26px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.22);
+    }
+    .detail-cover {
+      position: relative; width: 100%; height: 220px; display: flex; align-items: flex-end;
+      overflow: hidden; color: #FFF;
+    }
+    .detail-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .detail-close {
+      position: absolute; top: 14px; right: 14px; z-index: 5; width: 32px; height: 32px;
+      border-radius: 50%; border: none; background: rgba(0,0,0,0.45); color: #FFF; font-size: 18px;
+      display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(6px);
+    }
+    .detail-content { padding: 18px 20px; }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--sep); font-size: 13px; }
+    .detail-row span:first-child { color: var(--ink-3); flex-shrink: 0; }
+    .detail-row span:last-child { color: var(--ink); font-weight: 600; text-align: right; }
 
     /* Saved Tab */
-    .group-card {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 16px;
-    }
-
-    .group-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--sep);
-      font-size: 13.5px;
-    }
+    .group-card { background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); margin-bottom: 16px; }
+    .group-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--sep); font-size: 13.5px; }
     .group-row:last-child { border-bottom: none; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--ink-3); font-size: 13.5px; }
 
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--ink-3);
-      font-size: 13.5px;
-    }
-
-    /* Floating Bottom Tab Bar (Apple App Store Style) */
+    /* Floating Glass Bottom Tab Bar */
     .tab-bar {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: calc(12px + env(safe-area-inset-bottom));
-      width: calc(100% - 32px);
-      max-width: 440px;
-      height: 62px;
-      padding: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(22px) saturate(180%);
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(12px + env(safe-area-inset-bottom)); width: calc(100% - 32px); max-width: 440px;
+      height: 62px; padding: 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.06);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      z-index: 900;
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: 0 12px 34px rgba(15,23,42,0.14), 0 1px 3px rgba(15,23,42,0.06);
+      display: grid; grid-template-columns: repeat(3, 1fr); z-index: 900;
     }
-
     .tab-btn {
-      border: none;
-      background: transparent;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-3);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      border: none; background: transparent; border-radius: 999px; font-family: inherit;
+      font-size: 11px; font-weight: 600; color: var(--ink-3);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
     }
-
-    .tab-btn.active {
-      color: var(--blue);
-      background: rgba(0, 122, 255, 0.09);
-      font-weight: 700;
-    }
+    .tab-btn.active { color: var(--blue); background: rgba(0,122,255,0.09); font-weight: 700; }
 
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
-    /* Toast */
     .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: rgba(28, 28, 30, 0.92);
-      color: #FFFFFF;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 1200;
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: rgba(28,28,30,0.92); color: #FFF; padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 2200;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .tip-box {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      margin-bottom: 16px;
-    }
-
+    /* Lock screen */
     .lock-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 2000;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; z-index: 2000; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .lock-overlay.hidden { display: none; }
     .lock-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--surface);
-      border-radius: var(--radius-xl);
-      padding: 26px 22px;
-      box-shadow: var(--shadow-hero);
-      border: 1px solid var(--sep);
+      width: 100%; max-width: 390px; background: var(--surface); border-radius: var(--radius-xl);
+      padding: 26px 22px; box-shadow: var(--shadow-hero); border: 1px solid var(--sep);
     }
     .lock-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #007AFF, #10B981);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      margin-bottom: 14px;
+      width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #007AFF, #10B981);
+      color: #FFF; display: grid; place-items: center; margin-bottom: 14px;
     }
     .lock-input {
-      width: 100%;
-      height: 42px;
-      border-radius: 12px;
-      border: 1px solid var(--sep);
-      background: var(--surface-2);
-      padding: 0 12px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--ink);
-      outline: none;
-      margin-top: 6px;
-      margin-bottom: 12px;
+      width: 100%; height: 42px; border-radius: 12px; border: 1px solid var(--sep);
+      background: var(--surface-2); padding: 0 12px; font-size: 14px; font-family: inherit;
+      color: var(--ink); outline: none; margin-top: 6px; margin-bottom: 12px;
     }
-    .lock-input:focus { border-color: var(--blue); background: #fff; }
+    .lock-input:focus { border-color: var(--blue); background: #FFF; }
     .lock-submit {
-      width: 100%;
-      height: 44px;
-      border: none;
-      border-radius: 12px;
-      background: var(--blue);
-      color: #fff;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
+      width: 100%; height: 44px; border: none; border-radius: 12px; background: var(--blue);
+      color: #FFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
     }
-    .lock-err {
-      color: var(--red);
-      font-size: 12.5px;
-      margin-top: 10px;
-      min-height: 18px;
-    }
+    .lock-err { color: var(--red); font-size: 12.5px; margin-top: 10px; min-height: 18px; }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
   <div id="lock-overlay" class="lock-overlay">
     <div class="lock-card">
       <div class="lock-icon">
@@ -588,6 +334,11 @@
       <button id="lock-btn" class="lock-submit">解锁并同步</button>
       <div id="lock-err" class="lock-err"></div>
     </div>
+  </div>
+
+  <!-- Event Detail Bottom Sheet -->
+  <div id="detail-backdrop" class="detail-backdrop hidden">
+    <div id="detail-sheet" class="detail-sheet"></div>
   </div>
 
   <div class="app-shell">
@@ -627,19 +378,21 @@
 
     <!-- TAB 2: MAP -->
     <section id="tab-map" class="tab-view">
+      <div class="map-chips" id="district-chips"></div>
       <div class="map-frame">
+        <button id="btn-fit" class="fit-btn">全局视野</button>
+        <div class="layer-switcher" id="layer-switcher">
+          <button class="layer-btn active" data-layer="voyager">街道</button>
+          <button class="layer-btn" data-layer="satellite">卫星</button>
+          <button class="layer-btn" data-layer="light">浅灰</button>
+        </div>
         <div id="radar-map"></div>
         <div id="map-sheet" class="map-sheet" style="display:none;"></div>
       </div>
     </section>
 
-    <!-- TAB 3: SAVED & BASE -->
+    <!-- TAB 3: SAVED -->
     <section id="tab-saved" class="tab-view">
-      <div class="tip-box">
-        <strong>添加到主屏幕像原生 App 一样打开：</strong><br />
-        iPhone Safari 点底部「分享」→「添加到主屏幕」；Android Chrome 点右上角「⋮」→「添加到主屏幕」。
-      </div>
-
       <div class="section-title">
         <span>我的想去 / 收藏</span>
         <span id="saved-count" class="section-count">0 场</span>
@@ -701,9 +454,24 @@
       { match: ['TIT'], venue: 'TIT 创意园', district: '海珠', lat: 23.0968, lng: 113.3251, metro: '3/8号线客村' }
     ];
 
+    const TILE_LAYERS = {
+      voyager: {
+        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        opts: { subdomains: 'abcd', maxZoom: 20, attribution: '© CARTO © OSM' }
+      },
+      satellite: {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        opts: { maxZoom: 19, attribution: '© Esri' }
+      },
+      light: {
+        url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+        opts: { subdomains: 'abcd', maxZoom: 20, attribution: '© CARTO © OSM' }
+      }
+    };
+
     const STORE_API = 'gz_radar_pwa_api';
     const STORE_TOKEN = 'gz_radar_pwa_token';
-    const STORE_CACHE = 'gz_radar_pwa_cache_v1';
+    const STORE_CACHE = 'gz_radar_pwa_cache_v2';
 
     const params = new URLSearchParams(location.search);
     const qApi = (params.get('api') || params.get('gas') || '').trim();
@@ -717,9 +485,7 @@
     const boot = {
       api: (function () { try { return localStorage.getItem(STORE_API) || ''; } catch (_) { return ''; } })(),
       token: (function () { try { return localStorage.getItem(STORE_TOKEN) || ''; } catch (_) { return ''; } })(),
-      feed: { items: [], feed_updated_at: '' },
-      saved: [],
-      blacklist: []
+      feed: { items: [], feed_updated_at: '' }
     };
 
     const state = {
@@ -727,9 +493,10 @@
       savedMap: new Map(),
       blacklist: new Set(),
       category: 'ALL',
+      district: 'ALL',
       query: '',
       activeTab: 'today',
-      selectedEventId: null
+      mapLayer: 'voyager'
     };
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -746,7 +513,7 @@
 
     function normalizeCategory(raw) {
       const s = String(raw || '展览');
-      if (s.includes('音乐') || s.includes('戏剧') || s.includes('演出')) return '演出';
+      if (s.includes('音乐') || s.includes('戏剧') || s.includes('演出') || s.includes('演唱')) return '演出';
       if (s.includes('沙龙') || s.includes('工作坊') || s.includes('读书') || s.includes('社交')) return '沙龙';
       return '展览';
     }
@@ -754,29 +521,60 @@
     function buildEvents() {
       const rawItems = (boot.feed && Array.isArray(boot.feed.items)) ? boot.feed.items : [];
       if (rawItems.length === 0) return [];
-      return rawItems.map((item, idx) => {
+      return rawItems.map((item) => {
         const anchor = matchAnchor(item);
         const start = item.start_time ? String(item.start_time).slice(0, 10) : '';
         const end = item.end_time ? String(item.end_time).slice(0, 10) : '';
         const timeLabel = start && end && start !== end ? `${start} 至 ${end}` : (start || end || '详见原链接');
         const id = item.id || ('ev_' + btoa(unescape(encodeURIComponent(item.source_url || item.title))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 14));
+        const tags = Array.isArray(item.tags) ? item.tags.slice(0, 4) : [];
+        if (tags.length === 0) {
+          if (String(item.price || '').includes('免费')) tags.push('免费');
+          if (item.solo_friendly !== false) tags.push('适合独行');
+          if (anchor && anchor.metro) tags.push('地铁可达');
+        }
         return {
           id,
           title: item.title || (anchor ? anchor.venue : '广州活动'),
           venue: item.venue || (anchor ? anchor.venue : '广州'),
+          address: item.address || '',
           district: item.district || (anchor ? anchor.district : '越秀'),
           category: normalizeCategory(item.category),
           raw_category: item.category || '展览',
           organizer: item.organizer || item.source_name || '官方渠道',
           time_label: timeLabel,
           price: item.price || '详见官方',
+          summary: String(item.summary || '').trim(),
+          booking_note: String(item.booking_note || '').trim(),
+          tags,
+          image_url: (item.image_url && String(item.image_url).startsWith('https://')) ? String(item.image_url).trim() : '',
           metro: (anchor && anchor.metro) ? anchor.metro : '',
+          source_name: item.source_name || '',
           source_url: item.source_url || '',
           solo_friendly: item.solo_friendly !== false,
           lat: typeof item.lat === 'number' ? item.lat : (anchor ? anchor.lat : 23.1291),
           lng: typeof item.lng === 'number' ? item.lng : (anchor ? anchor.lng : 113.2644)
         };
       });
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function gradClass(cat) {
+      return cat === '演出' ? 'thumb-grad-show' : (cat === '沙龙' ? 'thumb-grad-salon' : 'thumb-grad-exhibit');
+    }
+
+    function thumbHtml(ev) {
+      const fallback = `<div class="thumb-label">${esc(ev.raw_category)}<br/>${esc(ev.district)}</div>`;
+      if (ev.image_url) {
+        return `<div class="card-thumb ${gradClass(ev.category)}">
+          <img src="${esc(ev.image_url)}" alt="${esc(ev.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />
+          ${fallback}
+        </div>`;
+      }
+      return `<div class="card-thumb ${gradClass(ev.category)}">${fallback}</div>`;
     }
 
     function showToast(msg) {
@@ -807,26 +605,22 @@
       return `https://maps.apple.com/?ll=${ev.lat.toFixed(5)},${ev.lng.toFixed(5)}&q=${encodeURIComponent(ev.venue || ev.title)}`;
     }
 
-    function getFiltered() {
+    function getFiltered(forMap) {
       const q = state.query.trim().toLowerCase();
       return state.events.filter((ev) => {
         if (state.blacklist.has(ev.organizer)) return false;
-        if (state.category !== 'ALL' && ev.category !== state.category) return false;
-        if (q) {
-          const hay = `${ev.title} ${ev.venue} ${ev.district} ${ev.organizer}`.toLowerCase();
+        if (!forMap && state.category !== 'ALL' && ev.category !== state.category) return false;
+        if (forMap && state.district !== 'ALL' && ev.district !== state.district) return false;
+        if (!forMap && q) {
+          const hay = `${ev.title} ${ev.venue} ${ev.district} ${ev.organizer} ${ev.summary}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
     }
 
-    function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
     function toggleSave(ev) {
-      const isSaved = state.savedMap.has(ev.id);
-      if (isSaved) {
+      if (state.savedMap.has(ev.id)) {
         state.savedMap.delete(ev.id);
         renderAll();
         showToast('已移出收藏');
@@ -842,6 +636,7 @@
     function blockOrg(org) {
       if (!org) return;
       state.blacklist.add(org);
+      closeDetail();
       renderAll();
       showToast(`已拉黑「${org}」`);
       callGAS({ action: 'BLACKLIST_ORG', organizer: org, reason: 'USER_MOBILE_BLOCK' });
@@ -854,8 +649,52 @@
       callGAS({ action: 'UNBLOCK_ORG', organizer: org });
     }
 
+    function openDetail(ev) {
+      const backdrop = document.getElementById('detail-backdrop');
+      const sheet = document.getElementById('detail-sheet');
+      const saved = state.savedMap.has(ev.id);
+      sheet.innerHTML = `
+        <div class="detail-cover ${gradClass(ev.category)}">
+          ${ev.image_url ? `<img src="${esc(ev.image_url)}" referrerpolicy="no-referrer" onerror="this.remove()" />` : ''}
+          <div class="hero-scrim"></div>
+          <button class="detail-close" onclick="closeDetail()">×</button>
+          <div style="position:relative;z-index:2;padding:18px 20px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;opacity:0.85;margin-bottom:5px;">${esc(ev.raw_category)} · ${esc(ev.district)}</div>
+            <div style="font-size:20px;font-weight:800;line-height:1.25;">${esc(ev.title)}</div>
+          </div>
+        </div>
+        <div class="detail-content">
+          ${ev.summary ? `<p style="font-size:13.5px;color:var(--ink-2);line-height:1.6;margin-bottom:14px;">${esc(ev.summary)}</p>` : ''}
+          <div class="detail-row"><span>时间</span><span>${esc(ev.time_label)}</span></div>
+          <div class="detail-row"><span>场馆</span><span>${esc(ev.venue)}</span></div>
+          ${ev.address ? `<div class="detail-row"><span>地址</span><span>${esc(ev.address)}</span></div>` : ''}
+          ${ev.metro ? `<div class="detail-row"><span>交通</span><span>${esc(ev.metro)}</span></div>` : ''}
+          <div class="detail-row"><span>费用</span><span>${esc(ev.price)}</span></div>
+          ${ev.booking_note ? `<div class="detail-row"><span>预约</span><span>${esc(ev.booking_note)}</span></div>` : ''}
+          <div class="detail-row"><span>主办</span><span>${esc(ev.organizer)}</span></div>
+          <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;">
+            <button class="act-btn ${saved ? 'act-btn-saved' : 'act-btn-primary'}" style="height:40px;font-size:13.5px;" onclick="toggleSaveById('${esc(ev.id)}');openDetailById('${esc(ev.id)}')">${saved ? '已加入想去' : '加入想去'}</button>
+            <a class="act-btn" style="height:40px;font-size:13.5px;background:var(--ink);color:#FFF;" href="${appleMapsUrl(ev)}" target="_blank" rel="noopener">Apple 导航</a>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            ${ev.source_url ? `<a class="act-btn" style="height:36px;" href="${esc(ev.source_url)}" target="_blank" rel="noopener">打开官方原文</a>` : ''}
+            <button class="act-btn act-btn-danger" style="height:36px;color:var(--red);" onclick="blockOrgByName('${esc(ev.organizer)}')">拉黑主办方</button>
+          </div>
+        </div>`;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeDetail() {
+      document.getElementById('detail-backdrop').classList.add('hidden');
+    }
+    window.closeDetail = closeDetail;
+    window.openDetailById = (id) => { const ev = state.events.find((x) => x.id === id); if (ev) openDetail(ev); };
+    document.getElementById('detail-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-backdrop') closeDetail();
+    });
+
     function renderToday() {
-      const list = getFiltered();
+      const list = getFiltered(false);
       document.getElementById('list-count').textContent = `${list.length} 场`;
 
       const heroSlot = document.getElementById('hero-slot');
@@ -863,19 +702,21 @@
         const h = list[0];
         const saved = state.savedMap.has(h.id);
         heroSlot.innerHTML = `
-          <div class="hero-card">
-            <div class="hero-glow"></div>
+          <div class="hero-card" onclick="openDetailById('${esc(h.id)}')">
+            ${h.image_url ? `<img class="hero-bg-img" src="${esc(h.image_url)}" referrerpolicy="no-referrer" onerror="this.remove()" />` : `<div class="hero-glow"></div>`}
+            <div class="hero-scrim"></div>
             <div class="hero-inner">
               <div class="hero-kicker">
                 <span>今日主打 · ${esc(h.raw_category)}</span>
                 <span>${esc(h.district)}</span>
               </div>
               <div class="hero-title">${esc(h.title)}</div>
+              ${h.summary ? `<div class="hero-summary">${esc(h.summary)}</div>` : ''}
               <div class="hero-meta">
                 <span>${esc(h.venue)} · ${esc(h.price)}</span>
-                <span>${esc(h.time_label)}</span>
+                <span>${esc(h.time_label)}${h.booking_note ? ' · ' + esc(h.booking_note) : ''}</span>
               </div>
-              <div class="hero-actions">
+              <div class="hero-actions" onclick="event.stopPropagation()">
                 <button class="hero-btn ${saved ? 'hero-btn-saved' : 'hero-btn-primary'}" onclick="toggleSaveById('${esc(h.id)}')">${saved ? '已想去' : '想去'}</button>
                 <a class="hero-btn hero-btn-ghost" href="${appleMapsUrl(h)}" target="_blank" rel="noopener">导航</a>
                 ${h.source_url ? `<a class="hero-btn hero-btn-ghost" href="${esc(h.source_url)}" target="_blank" rel="noopener">原文</a>` : ''}
@@ -898,59 +739,95 @@
         const badgeCls = ev.category === '演出' ? 'badge-amber' : (ev.category === '沙龙' ? 'badge-green' : 'badge-blue');
         return `
           <article class="event-card">
-            <div class="card-top">
-              <span class="badge ${badgeCls}">${esc(ev.raw_category)}</span>
-              <span class="card-district">${esc(ev.district)}${ev.solo_friendly ? ' · 适合独行' : ''}</span>
+            <div class="card-main" onclick="openDetailById('${esc(ev.id)}')">
+              ${thumbHtml(ev)}
+              <div class="card-body">
+                <div class="card-top">
+                  <span class="badge ${badgeCls}">${esc(ev.raw_category)}</span>
+                  <span class="card-district">${esc(ev.district)}</span>
+                </div>
+                <div class="card-title">${esc(ev.title)}</div>
+                ${ev.summary ? `<div class="card-summary">${esc(ev.summary)}</div>` : ''}
+                <div class="card-detail">
+                  <span>${esc(ev.venue)}</span>
+                  <span>${esc(ev.time_label)} · ${esc(ev.price)}</span>
+                </div>
+              </div>
             </div>
-            <div class="card-title">${esc(ev.title)}</div>
-            <div class="card-detail">
-              <span>${esc(ev.venue)}${ev.metro ? '（' + esc(ev.metro) + '）' : ''}</span>
-              <span>${esc(ev.time_label)} · ${esc(ev.price)}</span>
-            </div>
+            ${ev.tags.length > 0 ? `<div class="tag-row">${ev.tags.map((t) => `<span class="tag-chip">${esc(t)}</span>`).join('')}</div>` : ''}
             <div class="card-actions">
               <button class="act-btn ${saved ? 'act-btn-saved' : 'act-btn-primary'}" onclick="toggleSaveById('${esc(ev.id)}')">${saved ? '已想去' : '想去'}</button>
               <a class="act-btn" href="${appleMapsUrl(ev)}" target="_blank" rel="noopener">导航</a>
               ${ev.source_url ? `<a class="act-btn" href="${esc(ev.source_url)}" target="_blank" rel="noopener">原文</a>` : ''}
-              <button class="act-btn act-btn-danger" title="拉黑主办方" onclick="blockOrgByName('${esc(ev.organizer)}')">拉黑</button>
+              <button class="act-btn act-btn-danger" onclick="blockOrgByName('${esc(ev.organizer)}')">拉黑</button>
             </div>
           </article>`;
       }).join('');
     }
 
     let mapInstance = null;
+    let activeTileLayer = null;
     let markerLayer = null;
+
+    function setTileLayer(key) {
+      if (!mapInstance) return;
+      const def = TILE_LAYERS[key] || TILE_LAYERS.voyager;
+      if (activeTileLayer) mapInstance.removeLayer(activeTileLayer);
+      activeTileLayer = L.tileLayer(def.url, def.opts).addTo(mapInstance);
+      state.mapLayer = key;
+      document.querySelectorAll('#layer-switcher .layer-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.layer === key);
+      });
+    }
 
     function initMapIfNeeded() {
       if (mapInstance) {
-        setTimeout(() => mapInstance.invalidateSize(), 120);
+        setTimeout(() => mapInstance.invalidateSize(), 100);
         return;
       }
-      mapInstance = L.map('radar-map', { zoomControl: false }).setView([23.116, 113.29], 12);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 18,
-        attribution: '© Esri'
-      }).addTo(mapInstance);
+      mapInstance = L.map('radar-map', { zoomControl: false }).setView([23.116, 113.29], 13);
+      L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
+      setTileLayer(state.mapLayer);
       markerLayer = L.layerGroup().addTo(mapInstance);
       setTimeout(() => mapInstance.invalidateSize(), 150);
     }
 
-    function renderMap() {
+    function fitMapBounds(list) {
+      if (!mapInstance || !list || list.length === 0) return;
+      const pts = list.map((ev) => [ev.lat, ev.lng]);
+      mapInstance.fitBounds(L.latLngBounds(pts), { padding: [46, 46], maxZoom: 15 });
+    }
+
+    function renderDistrictChips() {
+      const districts = ['ALL', ...Array.from(new Set(state.events.map((e) => e.district).filter(Boolean)))];
+      document.getElementById('district-chips').innerHTML = districts.map((d) =>
+        `<button class="chip-btn ${state.district === d ? 'active' : ''}" onclick="setDistrict('${esc(d)}')">${d === 'ALL' ? '全部城区' : esc(d)}</button>`
+      ).join('');
+    }
+    window.setDistrict = (d) => {
+      state.district = d;
+      renderDistrictChips();
+      renderMap(true);
+    };
+
+    function renderMap(shouldFit) {
+      renderDistrictChips();
       if (state.activeTab !== 'map') return;
       initMapIfNeeded();
       markerLayer.clearLayers();
-      const list = getFiltered();
+      const list = getFiltered(true);
       list.forEach((ev) => {
         const saved = state.savedMap.has(ev.id);
+        const catCls = ev.category === '演出' ? 'show' : (ev.category === '沙龙' ? 'salon' : '');
         const icon = L.divIcon({
           className: '',
-          html: `<div class="map-pin ${saved ? 'saved' : ''}"><div class="map-pin-inner"></div></div>`,
-          iconSize: [24, 24],
-          iconAnchor: [12, 24]
+          html: `<div class="map-pin ${catCls} ${saved ? 'saved' : ''}"><div class="map-pin-inner"></div></div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 28]
         });
-        L.marker([ev.lat, ev.lng], { icon })
-          .addTo(markerLayer)
-          .on('click', () => showMapSheet(ev));
+        L.marker([ev.lat, ev.lng], { icon }).addTo(markerLayer).on('click', () => showMapSheet(ev));
       });
+      if (shouldFit && list.length > 0) setTimeout(() => fitMapBounds(list), 160);
     }
 
     function showMapSheet(ev) {
@@ -958,13 +835,20 @@
       const saved = state.savedMap.has(ev.id);
       sheet.style.display = 'block';
       sheet.innerHTML = `
-        <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:3px;">${esc(ev.district)} · ${esc(ev.raw_category)}</div>
-        <div style="font-size:14.5px;font-weight:700;margin-bottom:4px;">${esc(ev.title)}</div>
-        <div style="font-size:12px;color:var(--ink-2);margin-bottom:10px;">${esc(ev.venue)} · ${esc(ev.time_label)}</div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:10px;cursor:pointer;" onclick="openDetailById('${esc(ev.id)}')">
+          <div style="width:62px;height:62px;border-radius:12px;overflow:hidden;flex-shrink:0;" class="${gradClass(ev.category)}">
+            ${ev.image_url ? `<img src="${esc(ev.image_url)}" style="width:100%;height:100%;object-fit:cover;" referrerpolicy="no-referrer" onerror="this.remove()" />` : ''}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:10.5px;font-weight:700;color:var(--blue);">${esc(ev.district)} · ${esc(ev.raw_category)} · ${esc(ev.price)}</div>
+            <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0;">${esc(ev.title)}</div>
+            <div style="font-size:11.5px;color:var(--ink-2);">${esc(ev.venue)}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
           <button class="act-btn ${saved ? 'act-btn-saved' : 'act-btn-primary'}" onclick="toggleSaveById('${esc(ev.id)}');showMapSheetById('${esc(ev.id)}')">${saved ? '已想去' : '想去'}</button>
-          <a class="act-btn" href="${appleMapsUrl(ev)}" target="_blank" rel="noopener">Apple 地图导航</a>
-          ${ev.source_url ? `<a class="act-btn" href="${esc(ev.source_url)}" target="_blank" rel="noopener">原文</a>` : ''}
+          <a class="act-btn" style="background:var(--ink);color:#FFF;" href="${appleMapsUrl(ev)}" target="_blank" rel="noopener">Apple 导航</a>
+          <button class="act-btn" onclick="openDetailById('${esc(ev.id)}')">详情</button>
         </div>`;
     }
 
@@ -972,10 +856,9 @@
       const savedArr = Array.from(state.savedMap.values());
       document.getElementById('saved-count').textContent = `${savedArr.length} 场`;
       const savedEl = document.getElementById('saved-list');
-      if (savedArr.length === 0) {
-        savedEl.innerHTML = `<div class="empty-state">还没有收藏的活动，去「精选」点一下「想去」吧</div>`;
-      } else {
-        savedEl.innerHTML = savedArr.map((s) => `
+      savedEl.innerHTML = savedArr.length === 0
+        ? `<div class="empty-state">还没有收藏的活动，去「精选」点一下「想去」吧</div>`
+        : savedArr.map((s) => `
           <div class="group-row">
             <div style="min-width:0;">
               <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.title || s.event_id)}</div>
@@ -983,20 +866,17 @@
             </div>
             <button class="act-btn act-btn-danger" style="color:var(--red);" onclick="toggleSaveById('${esc(s.event_id)}')">移除</button>
           </div>`).join('');
-      }
 
       const blArr = Array.from(state.blacklist);
       document.getElementById('blacklist-count').textContent = `${blArr.length} 个`;
       const blEl = document.getElementById('blacklist-list');
-      if (blArr.length === 0) {
-        blEl.innerHTML = `<div class="empty-state">当前没有拉黑主办方</div>`;
-      } else {
-        blEl.innerHTML = blArr.map((org) => `
+      blEl.innerHTML = blArr.length === 0
+        ? `<div class="empty-state">当前没有拉黑主办方</div>`
+        : blArr.map((org) => `
           <div class="group-row">
             <span style="font-weight:600;">${esc(org)}</span>
             <button class="act-btn act-btn-primary" style="flex:0 0 auto;padding:0 12px;" onclick="unblockOrgByName('${esc(org)}')">解除</button>
           </div>`).join('');
-      }
 
       const upd = (boot.feed && boot.feed.feed_updated_at) ? boot.feed.feed_updated_at.slice(0, 16).replace('T', ' ') : '尚未同步';
       document.getElementById('feed-updated').textContent = `最近更新：${upd} · 共 ${state.events.length} 条`;
@@ -1004,28 +884,20 @@
 
     function renderAll() {
       renderToday();
-      renderMap();
+      renderMap(false);
       renderSaved();
-      document.getElementById('status-text').textContent = `${getFiltered().length} 条真实活动`;
+      document.getElementById('status-text').textContent = `${getFiltered(false).length} 条活动`;
     }
 
-    window.toggleSaveById = (id) => {
-      const ev = state.events.find((x) => x.id === id) || { id, title: id, venue: '', time_label: '' };
-      toggleSave(ev);
-    };
-    window.showMapSheetById = (id) => {
-      const ev = state.events.find((x) => x.id === id);
-      if (ev) showMapSheet(ev);
-    };
+    window.toggleSaveById = (id) => { const ev = state.events.find((x) => x.id === id) || { id, title: id, venue: '', time_label: '' }; toggleSave(ev); };
+    window.showMapSheetById = (id) => { const ev = state.events.find((x) => x.id === id); if (ev) showMapSheet(ev); };
     window.blockOrgByName = (org) => blockOrg(org);
     window.unblockOrgByName = (org) => unblockOrg(org);
 
-    // Date kicker
     const now = new Date();
     const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     document.getElementById('date-kicker').textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${weekDays[now.getDay()]} · 广州`;
 
-    // Tab switching
     const titles = { today: '今日精选', map: '活动地图', saved: '已存与设置' };
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1034,11 +906,15 @@
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
         document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === 'tab-' + tab));
         document.getElementById('page-title').textContent = titles[tab] || '今日精选';
-        if (tab === 'map') renderMap();
+        if (tab === 'map') renderMap(true);
       });
     });
 
-    // Category filter
+    document.querySelectorAll('#layer-switcher .layer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setTileLayer(btn.dataset.layer));
+    });
+    document.getElementById('btn-fit').addEventListener('click', () => fitMapBounds(getFiltered(true)));
+
     document.querySelectorAll('#cat-seg .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.category = btn.dataset.cat;
@@ -1047,11 +923,7 @@
       });
     });
 
-    // Search
-    document.getElementById('search-input').addEventListener('input', (e) => {
-      state.query = e.target.value;
-      renderAll();
-    });
+    document.getElementById('search-input').addEventListener('input', (e) => { state.query = e.target.value; renderAll(); });
 
     function applyBootstrap(feed, personal) {
       boot.feed = feed || { items: [], feed_updated_at: '' };
@@ -1083,24 +955,16 @@
         ]);
         const feedJson = await feedRes.json();
         const allJson = await allRes.json();
-        if (!feedJson.ok && feedJson.error === 'UNAUTHORIZED') {
-          throw new Error('密钥不正确（UNAUTHORIZED）');
-        }
-        if (!allJson.ok && allJson.error === 'UNAUTHORIZED') {
-          throw new Error('密钥不正确（UNAUTHORIZED）');
-        }
+        if (!feedJson.ok && feedJson.error === 'UNAUTHORIZED') throw new Error('密钥不正确（UNAUTHORIZED）');
+        if (!allJson.ok && allJson.error === 'UNAUTHORIZED') throw new Error('密钥不正确（UNAUTHORIZED）');
         lockEl.classList.add('hidden');
         errEl.textContent = '';
         applyBootstrap(feedJson, allJson);
-        try {
-          localStorage.setItem(STORE_CACHE, JSON.stringify({ feed: feedJson, personal: allJson }));
-        } catch (_) {}
+        try { localStorage.setItem(STORE_CACHE, JSON.stringify({ feed: feedJson, personal: allJson })); } catch (_) {}
         return true;
       } catch (err) {
         if (showErr) errEl.textContent = err.message || '连接失败，请核对 URL 与密钥';
-        if (String(err.message || '').includes('UNAUTHORIZED')) {
-          lockEl.classList.remove('hidden');
-        }
+        if (String(err.message || '').includes('UNAUTHORIZED')) lockEl.classList.remove('hidden');
         return false;
       }
     }
@@ -1109,19 +973,13 @@
       const api = document.getElementById('lock-api').value.trim();
       const tok = document.getElementById('lock-token').value.trim();
       const errEl = document.getElementById('lock-err');
-      if (!api.startsWith('https://') || !tok) {
-        errEl.textContent = '请完整填写 https:// 后端地址与密钥';
-        return;
-      }
+      if (!api.startsWith('https://') || !tok) { errEl.textContent = '请完整填写 https:// 后端地址与密钥'; return; }
       errEl.textContent = '正在校验密钥...';
       boot.api = api;
       boot.token = tok;
       const ok = await syncFromGAS(true);
       if (ok) {
-        try {
-          localStorage.setItem(STORE_API, api);
-          localStorage.setItem(STORE_TOKEN, tok);
-        } catch (_) {}
+        try { localStorage.setItem(STORE_API, api); localStorage.setItem(STORE_TOKEN, tok); } catch (_) {}
         showToast('已解锁并同步最新活动');
       }
     });
@@ -1133,10 +991,7 @@
     });
 
     document.getElementById('btn-logout').addEventListener('click', () => {
-      try {
-        localStorage.removeItem(STORE_TOKEN);
-        localStorage.removeItem(STORE_CACHE);
-      } catch (_) {}
+      try { localStorage.removeItem(STORE_TOKEN); localStorage.removeItem(STORE_CACHE); } catch (_) {}
       boot.token = '';
       state.events = [];
       state.savedMap = new Map();
@@ -1148,7 +1003,6 @@
       showToast('已清除本地密钥');
     });
 
-    // Hydrate from local cache only if token is already present on this device
     if (boot.api && boot.token) {
       document.getElementById('lock-overlay').classList.add('hidden');
       try {
