@@ -232,28 +232,69 @@
       border-radius: 18px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); border: 1px solid var(--sep);
     }
 
-    /* Event Detail Modal (App Store Sheet) */
+    /* Event Detail Modal (App Store Sheet with Native Drag-to-Dismiss) */
     .detail-backdrop {
-      position: fixed; inset: 0; z-index: 1500; background: rgba(15,23,42,0.46); backdrop-filter: blur(4px);
+      position: fixed; inset: 0; z-index: 1500; background: rgba(15,23,42,0.48); backdrop-filter: blur(6px);
       display: flex; align-items: flex-end; justify-content: center;
+      opacity: 1; transition: opacity 0.24s ease;
     }
-    .detail-backdrop.hidden { display: none; }
+    .detail-backdrop.hidden { display: none; opacity: 0; }
+    .detail-backdrop.closing { opacity: 0; }
     .detail-sheet {
-      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
-      background: var(--surface); border-radius: 26px 26px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom));
-      box-shadow: 0 -10px 40px rgba(0,0,0,0.22);
+      position: relative; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      background: var(--surface); border-radius: 26px 26px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.24);
+      transform: translateY(0); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .detail-sheet.dragging { transition: none; }
+    .detail-sheet.offscreen { transform: translateY(100%); }
+    .sheet-grabber-zone {
+      position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 8;
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 9px;
+      touch-action: none; cursor: grab;
+    }
+    .sheet-grabber {
+      width: 40px; height: 5px; border-radius: 999px;
+      background: rgba(255,255,255,0.78); box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .map-grabber {
+      width: 36px; height: 4px; border-radius: 999px; background: rgba(15,23,42,0.18);
+      margin: 0 auto 8px;
     }
     .detail-cover {
-      position: relative; width: 100%; height: 220px; display: flex; align-items: flex-end;
+      position: relative; width: 100%; height: 248px; display: flex; align-items: flex-end;
       overflow: hidden; color: #FFF;
     }
     .detail-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .detail-close {
-      position: absolute; top: 14px; right: 14px; z-index: 5; width: 32px; height: 32px;
+      position: absolute; top: 14px; right: 14px; z-index: 10; width: 32px; height: 32px;
       border-radius: 50%; border: none; background: rgba(0,0,0,0.45); color: #FFF; font-size: 18px;
       display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(6px);
     }
-    .detail-content { padding: 18px 20px; }
+    .detail-content { padding: 18px 20px 8px; }
+    .editorial-label {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 8px;
+    }
+    .editorial-body {
+      font-size: 15px; line-height: 1.78; color: #1F2937; letter-spacing: 0.01em; margin-bottom: 16px;
+    }
+    .editorial-body p { margin-bottom: 12px; }
+    .editorial-body p:last-child { margin-bottom: 0; }
+    .highlight-box {
+      background: var(--surface-2); border-radius: 16px; padding: 13px 15px; margin-bottom: 14px;
+      border: 1px solid var(--sep);
+    }
+    .highlight-box-title { font-size: 12px; font-weight: 800; color: var(--ink); margin-bottom: 7px; }
+    .highlight-list { padding-left: 16px; font-size: 13.5px; color: var(--ink-2); line-height: 1.65; }
+    .highlight-list li { margin-bottom: 4px; }
+    .tip-callout {
+      background: rgba(14, 165, 233, 0.09); border-left: 3.5px solid #0EA5E9;
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+      font-size: 13px; color: #0C4A6E; line-height: 1.55;
+    }
     .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--sep); font-size: 13px; }
     .detail-row span:first-child { color: var(--ink-3); flex-shrink: 0; }
     .detail-row span:last-child { color: var(--ink); font-weight: 600; text-align: right; }
@@ -373,7 +414,7 @@
       <div id="hero-slot"></div>
 
       <div class="section-title">
-        <span>近期推荐</span>
+        <span id="list-heading">近期推荐</span>
         <span id="list-count" class="section-count">0 场</span>
       </div>
       <div id="card-list" class="card-list"></div>
@@ -609,6 +650,8 @@
           time_label: timeLabel,
           price: item.price || '详见官方',
           summary: String(item.summary || '').trim(),
+          article: String(item.article || item.editorial || '').trim(),
+          highlights: Array.isArray(item.highlights) ? item.highlights.filter(Boolean).slice(0, 5) : [],
           booking_note: String(item.booking_note || '').trim(),
           best_time: String(item.best_time || '').trim(),
           photo_tip: String(item.photo_tip || '').trim(),
@@ -676,10 +719,10 @@
       const q = state.query.trim().toLowerCase();
       return state.events.filter((ev) => {
         if (state.blacklist.has(ev.organizer)) return false;
-        if (!forMap && state.category !== 'ALL' && ev.category !== state.category) return false;
+        if (state.category !== 'ALL' && ev.category !== state.category) return false;
         if (forMap && state.district !== 'ALL' && ev.district !== state.district) return false;
         if (!forMap && q) {
-          const hay = `${ev.title} ${ev.venue} ${ev.district} ${ev.organizer} ${ev.summary}`.toLowerCase();
+          const hay = `${ev.title} ${ev.venue} ${ev.district} ${ev.organizer} ${ev.summary} ${ev.article}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -716,55 +759,153 @@
       callGAS({ action: 'UNBLOCK_ORG', organizer: org });
     }
 
+    let detailHistoryPushed = false;
+
     function openDetail(ev) {
       const backdrop = document.getElementById('detail-backdrop');
       const sheet = document.getElementById('detail-sheet');
       const saved = state.savedMap.has(ev.id);
+      const proseRaw = ev.article || ev.summary || '';
+      const proseHtml = proseRaw
+        ? proseRaw.split(/\n+/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('')
+        : '<p>暂无精编正文，可点击下方「打开官方原文」查看更多。</p>';
+      const hlHtml = (ev.highlights && ev.highlights.length > 0)
+        ? `<div class="highlight-box">
+             <div class="highlight-box-title">为什么值得去</div>
+             <ul class="highlight-list">${ev.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+           </div>`
+        : '';
+      const tipParts = [];
+      if (ev.best_time) tipParts.push(`<strong>最佳时段：</strong>${esc(ev.best_time)}`);
+      if (ev.photo_tip) tipParts.push(`<strong>机位 / 贴士：</strong>${esc(ev.photo_tip)}`);
+      if (ev.booking_note) tipParts.push(`<strong>预约须知：</strong>${esc(ev.booking_note)}`);
+      const tipHtml = tipParts.length > 0 ? `<div class="tip-callout">${tipParts.join('<br/>')}</div>` : '';
+
+      sheet.classList.remove('dragging', 'offscreen');
+      sheet.style.transform = '';
+      backdrop.classList.remove('closing');
+      backdrop.style.background = '';
+
       sheet.innerHTML = `
+        <div class="sheet-grabber-zone" id="sheet-grabber-zone"><div class="sheet-grabber"></div></div>
         <div class="detail-cover ${gradClass(ev.category)}">
           ${ev.image_url ? `<img src="${esc(ev.image_url)}" referrerpolicy="no-referrer" onerror="this.remove()" />` : ''}
           <div class="hero-scrim"></div>
           <button class="detail-close" onclick="closeDetail()">×</button>
           <div style="position:relative;z-index:2;padding:18px 20px;">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;opacity:0.85;margin-bottom:5px;">${esc(ev.raw_category)} · ${esc(ev.district)}</div>
-            <div style="font-size:20px;font-weight:800;line-height:1.25;">${esc(ev.title)}</div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;opacity:0.88;margin-bottom:5px;">${esc(ev.raw_category)} · ${esc(ev.district)}${ev.solo_friendly ? ' · 适合独行' : ''}</div>
+            <div style="font-size:21px;font-weight:800;line-height:1.25;">${esc(ev.title)}</div>
           </div>
         </div>
         <div class="detail-content">
-          ${ev.summary ? `<p style="font-size:13.5px;color:var(--ink-2);line-height:1.6;margin-bottom:14px;">${esc(ev.summary)}</p>` : ''}
+          <div class="editorial-label">${ev.article ? '精编导读' : (ev.category === '风景' ? '风景手记' : '看点导读')}</div>
+          <div class="editorial-body">${proseHtml}</div>
+          ${hlHtml}
+          ${tipHtml}
+          ${ev.tags.length > 0 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">${ev.tags.map((t) => `<span class="tag-chip">${esc(t)}</span>`).join('')}</div>` : ''}
           <div class="detail-row"><span>时间</span><span>${esc(ev.time_label)}</span></div>
           <div class="detail-row"><span>场馆</span><span>${esc(ev.venue)}</span></div>
           ${ev.address ? `<div class="detail-row"><span>地址</span><span>${esc(ev.address)}</span></div>` : ''}
           ${ev.metro ? `<div class="detail-row"><span>交通</span><span>${esc(ev.metro)}</span></div>` : ''}
           <div class="detail-row"><span>费用</span><span>${esc(ev.price)}</span></div>
-          ${ev.best_time ? `<div class="detail-row"><span>最佳时段</span><span>${esc(ev.best_time)}</span></div>` : ''}
-          ${ev.photo_tip ? `<div class="detail-row"><span>机位/贴士</span><span>${esc(ev.photo_tip)}</span></div>` : ''}
-          ${ev.booking_note ? `<div class="detail-row"><span>预约</span><span>${esc(ev.booking_note)}</span></div>` : ''}
-          <div class="detail-row"><span>主办</span><span>${esc(ev.organizer)}</span></div>
+          <div class="detail-row"><span>主办/来源</span><span>${esc(ev.organizer)}</span></div>
           <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;">
-            <button class="act-btn ${saved ? 'act-btn-saved' : 'act-btn-primary'}" style="height:40px;font-size:13.5px;" onclick="toggleSaveById('${esc(ev.id)}');openDetailById('${esc(ev.id)}')">${saved ? '已加入想去' : '加入想去'}</button>
-            <a class="act-btn" style="height:40px;font-size:13.5px;background:var(--ink);color:#FFF;" href="${appleMapsUrl(ev)}" target="_blank" rel="noopener">Apple 导航</a>
+            <button class="act-btn ${saved ? 'act-btn-saved' : 'act-btn-primary'}" style="height:42px;font-size:14px;" onclick="toggleSaveById('${esc(ev.id)}');openDetailById('${esc(ev.id)}')">${saved ? '已加入想去' : '加入想去'}</button>
+            <a class="act-btn" style="height:42px;font-size:14px;background:var(--ink);color:#FFF;" href="${appleMapsUrl(ev)}" target="_blank" rel="noopener">Apple 导航</a>
           </div>
           <div style="display:flex;gap:8px;margin-top:8px;">
             ${ev.source_url ? `<a class="act-btn" style="height:36px;" href="${esc(ev.source_url)}" target="_blank" rel="noopener">打开官方原文</a>` : ''}
             <button class="act-btn act-btn-danger" style="height:36px;color:var(--red);" onclick="blockOrgByName('${esc(ev.organizer)}')">拉黑主办方</button>
           </div>
         </div>`;
+      sheet.scrollTop = 0;
       backdrop.classList.remove('hidden');
+      sheet.classList.add('offscreen');
+      requestAnimationFrame(() => sheet.classList.remove('offscreen'));
+      if (!detailHistoryPushed) {
+        history.pushState({ sheetOpen: true }, '');
+        detailHistoryPushed = true;
+      }
     }
 
-    function closeDetail() {
-      document.getElementById('detail-backdrop').classList.add('hidden');
+    function closeDetail(fromPopState) {
+      const backdrop = document.getElementById('detail-backdrop');
+      const sheet = document.getElementById('detail-sheet');
+      if (backdrop.classList.contains('hidden')) return;
+      backdrop.classList.add('closing');
+      sheet.classList.remove('dragging');
+      sheet.classList.add('offscreen');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('closing');
+        backdrop.style.background = '';
+        sheet.style.transform = '';
+      }, 240);
+      if (!fromPopState && detailHistoryPushed) {
+        detailHistoryPushed = false;
+        if (history.state && history.state.sheetOpen) history.back();
+      } else {
+        detailHistoryPushed = false;
+      }
     }
     window.closeDetail = closeDetail;
     window.openDetailById = (id) => { const ev = state.events.find((x) => x.id === id); if (ev) openDetail(ev); };
     document.getElementById('detail-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'detail-backdrop') closeDetail();
     });
+    window.addEventListener('popstate', () => {
+      if (!document.getElementById('detail-backdrop').classList.contains('hidden')) closeDetail(true);
+    });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+
+    // Native iOS swipe-down-to-dismiss gesture for detail sheet
+    (function bindSheetDrag() {
+      const sheet = document.getElementById('detail-sheet');
+      const backdrop = document.getElementById('detail-backdrop');
+      let startY = 0, startTime = 0, currentY = 0, dragging = false;
+      sheet.addEventListener('touchstart', (e) => {
+        const onGrabber = e.target.closest('.sheet-grabber-zone') || e.target.closest('.detail-cover');
+        if (sheet.scrollTop <= 0 && (onGrabber || sheet.scrollTop === 0)) {
+          startY = e.touches[0].clientY;
+          startTime = Date.now();
+          currentY = startY;
+          dragging = true;
+        }
+      }, { passive: true });
+      sheet.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        currentY = e.touches[0].clientY;
+        const dy = currentY - startY;
+        if (dy > 6 && sheet.scrollTop <= 0) {
+          sheet.classList.add('dragging');
+          sheet.style.transform = `translateY(${dy}px)`;
+          const alpha = Math.max(0.08, 0.48 * (1 - dy / 360));
+          backdrop.style.background = `rgba(15,23,42,${alpha.toFixed(2)})`;
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false });
+      sheet.addEventListener('touchend', () => {
+        if (!dragging) return;
+        dragging = false;
+        const dy = currentY - startY;
+        const dt = Math.max(1, Date.now() - startTime);
+        const velocity = dy / dt;
+        sheet.classList.remove('dragging');
+        if (dy > 85 || (dy > 40 && velocity > 0.45)) {
+          closeDetail();
+        } else {
+          sheet.style.transform = '';
+          backdrop.style.background = '';
+        }
+      });
+    })();
 
     function renderToday() {
       const list = getFiltered(false);
-      document.getElementById('list-count').textContent = `${list.length} 场`;
+      const headingMap = { ALL: '近期推荐', '展览': '展览精选', '演出': '演出与戏剧', '沙龙': '沙龙与读书', '风景': '风景与机位' };
+      const unitMap = { '风景': '处' };
+      document.getElementById('list-heading').textContent = headingMap[state.category] || '近期推荐';
+      document.getElementById('list-count').textContent = `${list.length} ${unitMap[state.category] || '场'}`;
 
       const heroSlot = document.getElementById('hero-slot');
       if (list.length > 0 && !state.query && state.category === 'ALL') {
@@ -950,6 +1091,7 @@
       const saved = state.savedMap.has(ev.id);
       sheet.style.display = 'block';
       sheet.innerHTML = `
+        <div class="map-grabber" onclick="this.parentElement.style.display='none'"></div>
         <div style="display:flex;gap:10px;cursor:pointer;" onclick="openDetailById('${esc(ev.id)}')">
           <div style="width:62px;height:62px;border-radius:12px;overflow:hidden;flex-shrink:0;" class="${gradClass(ev.category)}">
             ${ev.image_url ? `<img src="${esc(ev.image_url)}" style="width:100%;height:100%;object-fit:cover;" referrerpolicy="no-referrer" onerror="this.remove()" />` : ''}
