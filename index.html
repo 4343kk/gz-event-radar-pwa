@@ -141,12 +141,12 @@
       width: 92px; height: 92px; flex-shrink: 0; border-radius: 14px; overflow: hidden;
       position: relative; display: flex; align-items: center; justify-content: center; color: #FFF;
     }
-    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 1; }
     .thumb-grad-exhibit { background: linear-gradient(135deg, #2563EB, #4F46E5); }
     .thumb-grad-show { background: linear-gradient(135deg, #D97706, #E11D48); }
     .thumb-grad-salon { background: linear-gradient(135deg, #059669, #0D9488); }
     .thumb-grad-scenic { background: linear-gradient(135deg, #0EA5E9, #10B981, #F59E0B); }
-    .thumb-label { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.92; text-align: center; padding: 6px; }
+    .thumb-label { position: relative; z-index: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.92; text-align: center; padding: 6px; }
 
     .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
@@ -232,24 +232,32 @@
       border-radius: 18px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); border: 1px solid var(--sep);
     }
 
+    body.modal-open { overflow: hidden; touch-action: none; }
+
     /* Event Detail Modal (App Store Sheet with Native Drag-to-Dismiss) */
     .detail-backdrop {
-      position: fixed; inset: 0; z-index: 1500; background: rgba(15,23,42,0.48); backdrop-filter: blur(6px);
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%; height: 100vh; height: 100dvh;
+      z-index: 1500; background: rgba(15,23,42,0.48); backdrop-filter: blur(6px);
       display: flex; align-items: flex-end; justify-content: center;
-      opacity: 1; transition: opacity 0.24s ease;
+      opacity: 1; transition: opacity 0.22s ease;
     }
-    .detail-backdrop.hidden { display: none; opacity: 0; }
+    .detail-backdrop.hidden { display: none; opacity: 0; pointer-events: none; }
     .detail-backdrop.closing { opacity: 0; }
     .detail-sheet {
-      position: relative; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
+      position: relative; width: 100%; max-width: 540px;
+      max-height: 88vh; max-height: 88dvh;
+      overflow-y: auto; overflow-x: hidden;
       overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-      background: var(--surface); border-radius: 26px 26px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      background: var(--surface); border-radius: 26px 26px 0 0;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
       box-shadow: 0 -10px 40px rgba(0,0,0,0.24);
-      transform: translateY(0); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
     .detail-sheet.dragging { transition: none; }
-    .detail-sheet.offscreen { transform: translateY(100%); }
+    .detail-sheet.offscreen { transform: translate3d(0, 100%, 0); }
     .sheet-grabber-zone {
       position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 8;
       display: flex; align-items: flex-start; justify-content: center; padding-top: 9px;
@@ -760,8 +768,10 @@
     }
 
     let detailHistoryPushed = false;
+    let detailCloseTimer = null;
 
     function openDetail(ev) {
+      if (detailCloseTimer) { clearTimeout(detailCloseTimer); detailCloseTimer = null; }
       const backdrop = document.getElementById('detail-backdrop');
       const sheet = document.getElementById('detail-sheet');
       const saved = state.savedMap.has(ev.id);
@@ -819,9 +829,11 @@
           </div>
         </div>`;
       sheet.scrollTop = 0;
-      backdrop.classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      backdrop.classList.remove('hidden', 'closing');
       sheet.classList.add('offscreen');
-      requestAnimationFrame(() => sheet.classList.remove('offscreen'));
+      void sheet.offsetWidth;
+      sheet.classList.remove('offscreen');
       if (!detailHistoryPushed) {
         history.pushState({ sheetOpen: true }, '');
         detailHistoryPushed = true;
@@ -834,13 +846,17 @@
       if (backdrop.classList.contains('hidden')) return;
       backdrop.classList.add('closing');
       sheet.classList.remove('dragging');
+      sheet.style.transform = '';
       sheet.classList.add('offscreen');
-      setTimeout(() => {
+      document.body.classList.remove('modal-open');
+      if (detailCloseTimer) clearTimeout(detailCloseTimer);
+      detailCloseTimer = setTimeout(() => {
         backdrop.classList.add('hidden');
         backdrop.classList.remove('closing');
         backdrop.style.background = '';
         sheet.style.transform = '';
-      }, 240);
+        detailCloseTimer = null;
+      }, 250);
       if (!fromPopState && detailHistoryPushed) {
         detailHistoryPushed = false;
         if (history.state && history.state.sheetOpen) history.back();
