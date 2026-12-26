@@ -381,8 +381,11 @@
       <div class="map-chips" id="district-chips"></div>
       <div class="map-frame">
         <button id="btn-fit" class="fit-btn">全局视野</button>
+        <button id="btn-route" class="fit-btn" style="left:86px;">智能串联</button>
+        <button id="btn-locate" class="fit-btn" style="left:160px;">定位我</button>
         <div class="layer-switcher" id="layer-switcher">
-          <button class="layer-btn active" data-layer="voyager">街道</button>
+          <button class="layer-btn active" data-layer="amap">中文</button>
+          <button class="layer-btn" data-layer="street">街道</button>
           <button class="layer-btn" data-layer="satellite">卫星</button>
           <button class="layer-btn" data-layer="light">浅灰</button>
         </div>
@@ -455,19 +458,64 @@
     ];
 
     const TILE_LAYERS = {
-      voyager: {
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        opts: { subdomains: 'abcd', maxZoom: 20, attribution: '© CARTO © OSM' }
+      amap: {
+        url: 'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}',
+        opts: { subdomains: '1234', maxZoom: 18, attribution: '© 高德地图' },
+        gcj02: true
+      },
+      street: {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        opts: { maxZoom: 19, attribution: '© Esri' },
+        gcj02: false
       },
       satellite: {
         url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        opts: { maxZoom: 19, attribution: '© Esri' }
+        opts: { maxZoom: 19, attribution: '© Esri' },
+        gcj02: false
       },
       light: {
-        url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        opts: { subdomains: 'abcd', maxZoom: 20, attribution: '© CARTO © OSM' }
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        opts: { maxZoom: 16, attribution: '© Esri' },
+        gcj02: false
       }
     };
+
+    // Exact WGS-84 -> GCJ-02 transform for pixel-accurate alignment on Chinese tiles
+    function _tLat(x, y) {
+      let r = -100 + 2*x + 3*y + 0.2*y*y + 0.1*x*y + 0.2*Math.sqrt(Math.abs(x));
+      r += (20*Math.sin(6*x*Math.PI) + 20*Math.sin(2*x*Math.PI)) * 2/3;
+      r += (20*Math.sin(y*Math.PI) + 40*Math.sin(y/3*Math.PI)) * 2/3;
+      r += (160*Math.sin(y/12*Math.PI) + 320*Math.sin(y*Math.PI/30)) * 2/3;
+      return r;
+    }
+    function _tLng(x, y) {
+      let r = 300 + x + 2*y + 0.1*x*x + 0.1*x*y + 0.1*Math.sqrt(Math.abs(x));
+      r += (20*Math.sin(6*x*Math.PI) + 20*Math.sin(2*x*Math.PI)) * 2/3;
+      r += (20*Math.sin(x*Math.PI) + 40*Math.sin(x/3*Math.PI)) * 2/3;
+      r += (150*Math.sin(x/12*Math.PI) + 300*Math.sin(x/30*Math.PI)) * 2/3;
+      return r;
+    }
+    function wgs84ToGcj02(lat, lng) {
+      if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return [lat, lng];
+      const a = 6378245.0, ee = 0.00669342162296594323;
+      let dLat = _tLat(lng - 105, lat - 35), dLng = _tLng(lng - 105, lat - 35);
+      const radLat = lat / 180 * Math.PI;
+      let magic = Math.sin(radLat);
+      magic = 1 - ee * magic * magic;
+      const sqrtMagic = Math.sqrt(magic);
+      dLat = (dLat * 180) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+      dLng = (dLng * 180) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+      return [lat + dLat, lng + dLng];
+    }
+    function displayCoord(lat, lng) {
+      const def = TILE_LAYERS[state.mapLayer] || TILE_LAYERS.amap;
+      return def.gcj02 ? wgs84ToGcj02(lat, lng) : [lat, lng];
+    }
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
 
     const STORE_API = 'gz_radar_pwa_api';
     const STORE_TOKEN = 'gz_radar_pwa_token';
@@ -496,7 +544,9 @@
       district: 'ALL',
       query: '',
       activeTab: 'today',
-      mapLayer: 'voyager'
+      mapLayer: 'amap',
+      routeMode: false,
+      userLoc: null
     };
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -768,16 +818,18 @@
     let mapInstance = null;
     let activeTileLayer = null;
     let markerLayer = null;
+    let routeLayer = null;
 
     function setTileLayer(key) {
       if (!mapInstance) return;
-      const def = TILE_LAYERS[key] || TILE_LAYERS.voyager;
+      const def = TILE_LAYERS[key] || TILE_LAYERS.amap;
       if (activeTileLayer) mapInstance.removeLayer(activeTileLayer);
       activeTileLayer = L.tileLayer(def.url, def.opts).addTo(mapInstance);
       state.mapLayer = key;
       document.querySelectorAll('#layer-switcher .layer-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.layer === key);
       });
+      renderMap(false);
     }
 
     function initMapIfNeeded() {
@@ -785,17 +837,37 @@
         setTimeout(() => mapInstance.invalidateSize(), 100);
         return;
       }
-      mapInstance = L.map('radar-map', { zoomControl: false }).setView([23.116, 113.29], 13);
+      mapInstance = L.map('radar-map', { zoomControl: false }).setView(displayCoord(23.116, 113.29), 13);
       L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
-      setTileLayer(state.mapLayer);
+      routeLayer = L.layerGroup().addTo(mapInstance);
       markerLayer = L.layerGroup().addTo(mapInstance);
+      setTileLayer(state.mapLayer);
       setTimeout(() => mapInstance.invalidateSize(), 150);
     }
 
     function fitMapBounds(list) {
       if (!mapInstance || !list || list.length === 0) return;
-      const pts = list.map((ev) => [ev.lat, ev.lng]);
-      mapInstance.fitBounds(L.latLngBounds(pts), { padding: [46, 46], maxZoom: 15 });
+      const pts = list.map((ev) => displayCoord(ev.lat, ev.lng));
+      if (state.userLoc) pts.push(displayCoord(state.userLoc.lat, state.userLoc.lng));
+      mapInstance.fitBounds(L.latLngBounds(pts), { padding: [52, 52], maxZoom: 15 });
+    }
+
+    function buildNearestRoute(list) {
+      if (list.length <= 1) return { ordered: list, km: 0 };
+      const rem = list.slice(1);
+      const ordered = [list[0]];
+      let km = 0;
+      while (rem.length > 0) {
+        const cur = ordered[ordered.length - 1];
+        let bestIdx = 0, bestDist = Infinity;
+        for (let i = 0; i < rem.length; i++) {
+          const d = haversineKm(cur.lat, cur.lng, rem[i].lat, rem[i].lng);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        }
+        km += bestDist;
+        ordered.push(rem.splice(bestIdx, 1)[0]);
+      }
+      return { ordered, km };
     }
 
     function renderDistrictChips() {
@@ -815,17 +887,41 @@
       if (state.activeTab !== 'map') return;
       initMapIfNeeded();
       markerLayer.clearLayers();
+      routeLayer.clearLayers();
       const list = getFiltered(true);
+
+      if (state.userLoc) {
+        const uc = displayCoord(state.userLoc.lat, state.userLoc.lng);
+        L.circleMarker(uc, { radius: 8, color: '#FFF', weight: 3, fillColor: '#007AFF', fillOpacity: 1 })
+          .addTo(markerLayer).bindTooltip('我的位置');
+      }
+
+      const routeSource = state.routeMode
+        ? (list.filter((e) => state.savedMap.has(e.id)).length >= 2 ? list.filter((e) => state.savedMap.has(e.id)) : list)
+        : [];
+      const routeInfo = state.routeMode ? buildNearestRoute(routeSource) : null;
+      const routeOrder = new Map();
+      if (routeInfo && routeInfo.ordered.length >= 2) {
+        routeInfo.ordered.forEach((ev, idx) => routeOrder.set(ev.id, idx + 1));
+        L.polyline(routeInfo.ordered.map((e) => displayCoord(e.lat, e.lng)), {
+          color: '#007AFF', weight: 3.5, dashArray: '7, 7', opacity: 0.85
+        }).addTo(routeLayer);
+      }
+
       list.forEach((ev) => {
         const saved = state.savedMap.has(ev.id);
         const catCls = ev.category === '演出' ? 'show' : (ev.category === '沙龙' ? 'salon' : '');
+        const orderNum = routeOrder.get(ev.id);
+        const inner = orderNum
+          ? `<span style="color:#FFF;font-size:11px;font-weight:800;transform:rotate(45deg);">${orderNum}</span>`
+          : `<div class="map-pin-inner"></div>`;
         const icon = L.divIcon({
           className: '',
-          html: `<div class="map-pin ${catCls} ${saved ? 'saved' : ''}"><div class="map-pin-inner"></div></div>`,
+          html: `<div class="map-pin ${catCls} ${saved ? 'saved' : ''}">${inner}</div>`,
           iconSize: [28, 28],
           iconAnchor: [14, 28]
         });
-        L.marker([ev.lat, ev.lng], { icon }).addTo(markerLayer).on('click', () => showMapSheet(ev));
+        L.marker(displayCoord(ev.lat, ev.lng), { icon }).addTo(markerLayer).on('click', () => showMapSheet(ev));
       });
       if (shouldFit && list.length > 0) setTimeout(() => fitMapBounds(list), 160);
     }
@@ -914,6 +1010,35 @@
       btn.addEventListener('click', () => setTileLayer(btn.dataset.layer));
     });
     document.getElementById('btn-fit').addEventListener('click', () => fitMapBounds(getFiltered(true)));
+    document.getElementById('btn-route').addEventListener('click', () => {
+      state.routeMode = !state.routeMode;
+      const btn = document.getElementById('btn-route');
+      btn.style.background = state.routeMode ? 'var(--blue)' : 'rgba(255,255,255,0.92)';
+      btn.style.color = state.routeMode ? '#FFF' : 'var(--ink)';
+      renderMap(true);
+      if (state.routeMode) {
+        const list = getFiltered(true);
+        const saved = list.filter((e) => state.savedMap.has(e.id));
+        const info = buildNearestRoute(saved.length >= 2 ? saved : list);
+        showToast(`已规划 ${info.ordered.length} 站路线 · 约 ${info.km.toFixed(1)} km`);
+      } else {
+        showToast('已关闭路线串联');
+      }
+    });
+    document.getElementById('btn-locate').addEventListener('click', () => {
+      if (!navigator.geolocation) { showToast('当前浏览器不支持定位'); return; }
+      showToast('正在定位...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          renderMap(false);
+          if (mapInstance) mapInstance.setView(displayCoord(state.userLoc.lat, state.userLoc.lng), 14);
+          showToast('已定位到你的当前位置');
+        },
+        () => showToast('未能获取定位权限'),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
 
     document.querySelectorAll('#cat-seg .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
