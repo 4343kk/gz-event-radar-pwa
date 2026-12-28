@@ -1264,11 +1264,16 @@
         document.getElementById('lock-api').value = boot.api;
         return false;
       }
-      const sep = boot.api.includes('?') ? '&' : '?';
       try {
+        const postSync = (view) => fetch(boot.api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'SYNC_STATE', view, token: boot.token }),
+          cache: 'no-cache'
+        });
         const [feedRes, allRes] = await Promise.all([
-          fetch(`${boot.api}${sep}view=feed&token=${encodeURIComponent(boot.token)}`, { cache: 'no-cache' }),
-          fetch(`${boot.api}${sep}view=all&token=${encodeURIComponent(boot.token)}`, { cache: 'no-cache' })
+          postSync('feed'),
+          postSync('all')
         ]);
         const feedJson = await feedRes.json();
         const allJson = await allRes.json();
